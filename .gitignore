@@ -1,0 +1,11 @@
+# OS:
+.DS_Store
+
+# IDE:
+.vscode/
+
+# BPwin:
+*bpB
+
+# Other:
+lab1/
