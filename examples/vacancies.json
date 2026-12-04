@@ -1,0 +1,67 @@
+{
+  "sources": [
+    {
+      "source": {
+        "code": "demo-board-a",
+        "name": "Demo Board A",
+        "website_url": "https://board-a.example"
+      },
+      "vacancies": [
+        {
+          "external_id": "100",
+          "title": "Python-разработчик",
+          "original_url": "https://board-a.example/vacancies/100",
+          "employer": {
+            "external_id": "42",
+            "name": "Орбита",
+            "confirmed_website": "https://orbita.example"
+          },
+          "description": "Разработка API и работа с PostgreSQL.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 150000,
+          "salary_max": 210000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-01T10:00:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "101",
+          "title": "Инженер DevOps",
+          "original_url": "https://board-a.example/vacancies/101",
+          "employer": {
+            "external_id": "85",
+            "name": "Орбита",
+            "confirmed_website": "https://orbita-systems.example"
+          },
+          "region": "Новосибирск",
+          "work_format": "hybrid",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "source": {
+        "code": "demo-board-b",
+        "name": "Demo Board B",
+        "website_url": "https://board-b.example"
+      },
+      "vacancies": [
+        {
+          "external_id": "100",
+          "title": "Инженер по тестированию",
+          "original_url": "https://board-b.example/jobs/100",
+          "employer": {
+            "external_id": "74",
+            "name": "Орбита IT",
+            "confirmed_website": "https://www.orbita.example/about"
+          },
+          "region": "Красноярск",
+          "work_format": "remote",
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}

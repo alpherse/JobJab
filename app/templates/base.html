@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JobJab — IT-вакансии{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/catalog.css') }}">
+</head>
+<body>
+  <div class="page-frame">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="{{ url_for('home') }}">Job<span>Jab</span><i>✳</i></a>
+        <nav aria-label="Основная навигация">
+          <a class="header-link" href="{{ url_for('home') }}#about">О проекте</a>
+          <a class="header-link" href="{{ url_for('vacancy_catalog') }}">Вакансии</a>
+          <a class="header-link" href="{{ url_for('home') }}#sources">Источники</a>
+        </nav>
+        <a class="header-cta" href="{{ url_for('vacancy_catalog') }}">Найти работу <span>↗</span></a>
+      </div>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+    <footer class="site-footer"><a class="footer-logo" href="{{ url_for('home') }}">JobJab<span>✳</span></a><p>Все возможности IT. В одном поиске.</p><span>© JobJab 2026</span></footer>
+  </div>
+</body>
+</html>

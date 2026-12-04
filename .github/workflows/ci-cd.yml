@@ -1,0 +1,91 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  integration:
+    name: Integration checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      POSTGRES_DB: jobjab_ci
+      POSTGRES_USER: jobjab_ci
+      POSTGRES_PASSWORD: jobjab_ci_only
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build and start services
+        run: docker compose up --build --wait --wait-timeout 120
+
+      - name: Apply database migrations
+        run: docker compose exec -T api alembic upgrade head
+
+      - name: Import demo vacancies twice
+        run: |
+          docker compose exec -T api python -m app.import_vacancies - < examples/vacancies.json
+          docker compose exec -T api python -m app.import_vacancies - < examples/vacancies.json
+
+      - name: Check health, catalog and vacancy page
+        run: python3 .github/scripts/smoke_test.py
+
+      - name: Save tested image
+        if: github.event_name == 'push'
+        run: |
+          docker image tag "$(docker compose images -q api)" jobjab-ci:tested
+          docker image save --output jobjab-image.tar jobjab-ci:tested
+
+      - name: Transfer tested image to publishing job
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jobjab-image
+          path: jobjab-image.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Remove CI containers and database volume
+        if: always()
+        run: docker compose down --volumes
+
+  publish:
+    name: Publish image to GHCR
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: jobjab-image
+
+      - name: Publish tested image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker image load --input jobjab-image.tar
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
+          docker image tag jobjab-ci:tested "$image"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker image push "$image"

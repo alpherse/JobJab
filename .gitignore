@@ -9,3 +9,75 @@
 
 # Other:
 lab1/
+.aws
+docs/
+
+# Python and local settings
+.venv/
+__pycache__/
+*.py[cod]
+
+.env
+.env.*
+!.env.example
+.envrc
+.pgpass
+/.secrets/
+/secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local Docker Compose settings
+/compose.override.yaml
+/compose.override.yml
+/docker-compose.override.yaml
+/docker-compose.override.yml
+/compose.local.yaml
+/compose.local.yml
+
+# Vacancy exports, local databases, and backups
+/vacancies.json
+/exports/
+/backups/
+*.raw.json
+*.dump
+*.backup
+*.dump.sql
+/dump.sql
+/backup.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Python environments, bytecode, and test artifacts
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+/htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Runtime logs and temporary files
+/logs/
+*.log
+*.pid
+*.swp
+*~
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

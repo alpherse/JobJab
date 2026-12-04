@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ vacancy.title }} — JobJab{% endblock %}
+{% block content %}
+<div class="detail">
+  <a class="text-link back-link" href="{{ back_url }}">← К каталогу</a>
+  <article class="detail-card">
+    <header class="detail-header">
+      <p class="status{% if vacancy.status == 'closed' %} status-closed{% endif %}">{{ vacancy_statuses[vacancy.status] }}</p>
+      <h1>{{ vacancy.title }}</h1>
+      <p class="company">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
+    </header>
+    <dl class="facts">
+      <div>
+        <dt>Зарплата</dt>
+        <dd>{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) }}</dd>
+      </div>
+      <div>
+        <dt>Регион</dt>
+        <dd>{{ vacancy.region or 'Не указан' }}</dd>
+      </div>
+      <div>
+        <dt>Формат работы</dt>
+        <dd>{{ work_formats.get(vacancy.work_format, vacancy.work_format) if vacancy.work_format else 'Не указан' }}</dd>
+      </div>
+      <div>
+        <dt>Уровень опыта</dt>
+        <dd>{{ experience_levels.get(vacancy.experience_level, vacancy.experience_level) if vacancy.experience_level else 'Не указан' }}</dd>
+      </div>
+      <div>
+        <dt>Источник</dt>
+        <dd>{{ source_name }}</dd>
+      </div>
+      <div>
+        <dt>Дата публикации</dt>
+        <dd>
+          {% if vacancy.published_at %}
+            <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>
+          {% else %}
+            Не указана
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+    {% if original_url %}
+      <a class="button" href="{{ original_url }}">Открыть на сайте источника ↗</a>
+    {% endif %}
+    {% if vacancy.description %}
+      <section class="description">
+        <h2>Описание вакансии</h2>
+        <div class="description-text">{{ vacancy.description }}</div>
+      </section>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}
