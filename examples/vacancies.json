@@ -38,6 +38,25 @@
           "region": "Новосибирск",
           "work_format": "hybrid",
           "status": "active"
+        },
+        {
+          "external_id": "102",
+          "title": "Frontend-разработчик",
+          "original_url": "https://board-a.example/vacancies/102",
+          "employer": {
+            "external_id": "90",
+            "name": "Вектор",
+            "confirmed_website": "https://vector.example"
+          },
+          "description": "Разработка пользовательских интерфейсов на React и TypeScript.",
+          "region": "Москва",
+          "work_format": "office",
+          "experience_level": "junior",
+          "salary_min": 80000,
+          "salary_max": 120000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-05T12:00:00+03:00",
+          "status": "active"
         }
       ]
     },
@@ -59,6 +78,25 @@
           },
           "region": "Красноярск",
           "work_format": "remote",
+          "status": "active"
+        },
+        {
+          "external_id": "101",
+          "title": "Go-разработчик",
+          "original_url": "https://board-b.example/jobs/101",
+          "employer": {
+            "external_id": "75",
+            "name": "Импульс",
+            "confirmed_website": "https://impulse.example"
+          },
+          "description": "Разработка микросервисов на Go и работа с Kafka.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "senior",
+          "salary_min": 250000,
+          "salary_max": 350000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-08T10:00:00+07:00",
           "status": "active"
         }
       ]
