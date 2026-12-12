@@ -5,7 +5,8 @@
   <a class="text-link back-link" href="{{ back_url }}">← К каталогу</a>
   <article class="detail-card">
     <header class="detail-header">
-      <p class="status{% if vacancy.status == 'closed' %} status-closed{% endif %}">{{ vacancy_statuses[vacancy.status] }}</p>
+      <p class="status{% if vacancy.status == 'closed' %} status-closed{% endif %}">{{ vacancy_statuses[vacancy.status]
+        }}</p>
       <h1>{{ vacancy.title }}</h1>
       <p class="company">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
     </header>
@@ -20,11 +21,13 @@
       </div>
       <div>
         <dt>Формат работы</dt>
-        <dd>{{ work_formats.get(vacancy.work_format, vacancy.work_format) if vacancy.work_format else 'Не указан' }}</dd>
+        <dd>{{ work_formats.get(vacancy.work_format, vacancy.work_format) if vacancy.work_format else 'Не указан' }}
+        </dd>
       </div>
       <div>
         <dt>Уровень опыта</dt>
-        <dd>{{ experience_levels.get(vacancy.experience_level, vacancy.experience_level) if vacancy.experience_level else 'Не указан' }}</dd>
+        <dd>{{ experience_levels.get(vacancy.experience_level, vacancy.experience_level) if vacancy.experience_level
+          else 'Не указан' }}</dd>
       </div>
       <div>
         <dt>Источник</dt>
@@ -34,21 +37,27 @@
         <dt>Дата публикации</dt>
         <dd>
           {% if vacancy.published_at %}
-            <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>
+          <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>
           {% else %}
-            Не указана
+          Не указана
           {% endif %}
         </dd>
       </div>
     </dl>
-    {% if original_url %}
+    <div class="compare-detail-actions">
+      {% if original_url %}
       <a class="button" href="{{ original_url }}">Открыть на сайте источника ↗</a>
-    {% endif %}
+      {% endif %}
+      {% if vacancy.status != 'closed' %}
+      <button class="button button-outline compare-toggle" type="button" data-compare-id="{{ vacancy.id }}"
+        aria-pressed="false" hidden>Сравнить</button>
+      {% endif %}
+    </div>
     {% if vacancy.description %}
-      <section class="description">
-        <h2>Описание вакансии</h2>
-        <div class="description-text">{{ vacancy.description }}</div>
-      </section>
+    <section class="description">
+      <h2>Описание вакансии</h2>
+      <div class="description-text">{{ vacancy.description }}</div>
+    </section>
     {% endif %}
   </article>
 </div>

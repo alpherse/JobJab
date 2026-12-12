@@ -8,10 +8,12 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.db import engine
 from app.vacancies import router as vacancy_router
+from app.comparison import router as comparison_router
 
 app = FastAPI(title="JobJab")
 app.mount("/static", StaticFiles(directory=Path(__file__).with_name("static")), name="static")
 app.include_router(vacancy_router)
+app.include_router(comparison_router)
 logger = logging.getLogger(__name__)
 
 
