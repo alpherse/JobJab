@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Сравнение вакансий — JobJab{% endblock %}
+{% block content %}
+<div class="catalog-page compare-page" data-compare-page data-api="{{ url_for('comparison_data') }}">
+  <a class="text-link back-link" href="{{ url_for('vacancy_catalog') }}">← К каталогу</a>
+  <div class="catalog-intro">
+    <p class="eyebrow">ВАШ ВЫБОР В IT <span>✳</span></p>
+    <h1>Сравните <em>возможности.</em></h1>
+    <p>До {{ max_compare }} вакансий рядом — выберите то, что подходит именно вам.</p>
+  </div>
+  <div class="compare-toolbar" data-compare-toolbar hidden>
+    <h2>Выбрано <span data-compare-total>0</span> из {{ max_compare }}</h2>
+    <label class="compare-differences" data-compare-differences-control hidden>
+      <input type="checkbox" data-compare-differences> Только различия
+    </label>
+    <button class="button button-outline" type="button" data-compare-clear>Очистить</button>
+    <a class="button" href="{{ url_for('vacancy_catalog') }}">Добавить вакансии</a>
+  </div>
+  <p class="compare-notice" data-compare-notice role="status" hidden></p>
+  <p class="empty-state" data-compare-message role="status">Загрузка сравнения…</p>
+  <div class="compare-table-wrap" data-compare-table-wrap hidden tabindex="0" role="region"
+    aria-label="Сравнительная таблица вакансий">
+    <table class="compare-table" data-compare-table></table>
+  </div>
+  <noscript>
+    <p class="empty-state">Для сравнения вакансий необходимо включить JavaScript.</p>
+  </noscript>
+</div>
+{% endblock %}

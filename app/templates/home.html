@@ -6,20 +6,51 @@
     <h1>Работа, которая<br><em>подходит вам.</em></h1>
     <form action="{{ url_for('vacancy_catalog') }}" method="get" class="hero-search" role="search">
       <label class="visually-hidden" for="hero-query">Должность или технология</label>
-      <span class="search-icon" aria-hidden="true">⌕</span><input id="hero-query" name="q" type="search" maxlength="150" placeholder="Должность или технология">
+      <span class="search-icon" aria-hidden="true">⌕</span><input id="hero-query" name="q" type="search" maxlength="150"
+        placeholder="Должность или технология">
     </form>
-    <div class="hero-tags"><span>ПОПРОБУЙТЕ:</span><a href="{{ url_for('vacancy_catalog') }}?q=Python">Python</a><a href="{{ url_for('vacancy_catalog') }}?q=DevOps">DevOps</a><a href="{{ url_for('vacancy_catalog') }}?q=аналитик">Аналитик</a><a href="{{ url_for('vacancy_catalog') }}?q=дизайнер">Дизайнер</a></div>
+    <div class="hero-tags"><span>ПОПРОБУЙТЕ:</span><a href="{{ url_for('vacancy_catalog') }}?q=Python">Python</a><a
+        href="{{ url_for('vacancy_catalog') }}?q=DevOps">DevOps</a><a
+        href="{{ url_for('vacancy_catalog') }}?q=аналитик">Аналитик</a><a
+        href="{{ url_for('vacancy_catalog') }}?q=дизайнер">Дизайнер</a></div>
   </div>
   <div class="hero-bottom"><a href="#about">ЛИСТАЙ ВНИЗ ↓</a></div>
 </section>
 <section class="intro" id="about">
   <div class="section-kicker"><span>01 / О ПРОЕКТЕ</span></div>
-  <div class="intro-heading"><h2>Карьера начинается<br><em>с правильного поиска.</em></h2><p>Мы собираем IT-вакансии из разных источников в одном месте, чтобы вы могли сосредоточиться на главном — найти своё.</p></div>
+  <div class="intro-heading">
+    <h2>Карьера начинается<br><em>с правильного поиска.</em></h2>
+    <p>Мы собираем IT-вакансии из разных источников в одном месте, чтобы вы могли сосредоточиться на главном — найти
+      своё.</p>
+  </div>
   <div class="feature-grid">
-    <div class="feature"><span class="feature-number">01</span></span><h3>Больше<br>возможностей</h3><p>Вакансии из разных источников в одной ленте.</p></div>
-    <div class="feature"><span class="feature-number">02</span></span><h3>Удобный<br>поиск</h3><p>Выбирайте подходящий регион и формат работы.</p></div>
-    <div class="feature"><span class="feature-number">03</span></span><h3>Ничего<br>лишнего</h3><p>Переходите к вакансии на сайте источника.</p></div>
+    <div class="feature"><span class="feature-number">01</span></span>
+      <h3>Больше<br>возможностей</h3>
+      <p>Вакансии из разных источников в одной ленте.</p>
+    </div>
+    <div class="feature"><span class="feature-number">02</span></span>
+      <h3>Удобный<br>поиск</h3>
+      <p>Выбирайте подходящий регион и формат работы.</p>
+    </div>
+    <div class="feature"><span class="feature-number">03</span></span>
+      <h3>Ничего<br>лишнего</h3>
+      <p>Переходите к вакансии на сайте источника.</p>
+    </div>
   </div>
 </section>
-<section class="sources" id="sources"><div class="section-kicker"><span>02 / ИСТОЧНИКИ</span><span>ВСЁ В ОДНОМ МЕСТЕ</span></div><div class="sources-content"><div><h2>Один поиск.<br><em>Много путей.</em></h2><p>Собираем вакансии в одну ленту. Отклик — на стороне источника.</p><a class="cream-button" href="{{ url_for('vacancy_catalog') }}">Смотреть вакансии <span>↗</span></a></div><div class="source-list"><div><span>01</span> Площадки вакансий  </div><div><span>02</span> Карьерные сайты  </div><div><span>03</span> IT-компании  </div></div></div></section>
+<section class="sources" id="sources">
+  <div class="section-kicker"><span>02 / ИСТОЧНИКИ</span><span>ВСЁ В ОДНОМ МЕСТЕ</span></div>
+  <div class="sources-content">
+    <div>
+      <h2>Один поиск.<br><em>Много путей.</em></h2>
+      <p>Собираем вакансии в одну ленту. Отклик — на стороне источника.</p><a class="cream-button"
+        href="{{ url_for('vacancy_catalog') }}">Смотреть вакансии <span>↗</span></a>
+    </div>
+    <div class="source-list">
+      <div><span>01</span> Площадки вакансий </div>
+      <div><span>02</span> Карьерные сайты </div>
+      <div><span>03</span> IT-компании </div>
+    </div>
+  </div>
+</section>
 {% endblock %}
