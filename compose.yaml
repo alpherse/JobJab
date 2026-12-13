@@ -6,6 +6,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-jobjab}
       POSTGRES_USER: ${POSTGRES_USER:-jobjab}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:

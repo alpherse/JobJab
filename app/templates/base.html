@@ -1,15 +1,14 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}JobJab — IT-вакансии{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='/catalog.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='/compare.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='/auth.css') }}">
   <script defer src="{{ url_for('static', path='/compare.js') }}"></script>
 </head>
-
 <body>
   <div class="page-frame">
     <header class="site-header">
@@ -18,20 +17,27 @@
         <nav aria-label="Основная навигация">
           <a class="header-link" href="{{ url_for('home') }}#about">О проекте</a>
           <a class="header-link" href="{{ url_for('vacancy_catalog') }}">Вакансии</a>
-          <a class="header-link compare-nav" href="{{ url_for('vacancy_comparison') }}" {% if
-            request.url.path=='/compare' %} aria-current="page" {% endif %}>Сравнение <span class="compare-count"
-              data-compare-count hidden>0</span></a>
+          <a class="header-link compare-nav" href="{{ url_for('vacancy_comparison') }}"{% if request.url.path == '/compare' %} aria-current="page"{% endif %}>Сравнение <span class="compare-count" data-compare-count hidden>0</span></a>
           <a class="header-link" href="{{ url_for('home') }}#sources">Источники</a>
         </nav>
-        <a class="header-cta" href="{{ url_for('vacancy_catalog') }}">Найти работу <span>↗</span></a>
+        <div class="auth-nav">
+          {% if current_user %}
+          <a class="header-link" href="{{ url_for('account_page') }}">Аккаунт</a>
+          {% if current_user.role == 'admin' %}<a class="header-link" href="{{ url_for('admin_page') }}">Админ</a>{% endif %}
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
+            <button type="submit" class="auth-nav-button">Выйти</button>
+          </form>
+          {% else %}
+          <a class="header-link" href="{{ url_for('login_page') }}">Войти</a>
+          <a class="header-cta" href="{{ url_for('register_page') }}">Регистрация</a>
+          {% endif %}
+        </div>
       </div>
     </header>
     <main>{% block content %}{% endblock %}</main>
-    <footer class="site-footer"><a class="footer-logo" href="{{ url_for('home') }}">JobJab<span>✳</span></a>
-      <p>Все возможности IT. В одном поиске.</p><span>© JobJab 2026</span>
-    </footer>
+    <footer class="site-footer"><a class="footer-logo" href="{{ url_for('home') }}">JobJab<span>✳</span></a><p>Все возможности IT. В одном поиске.</p><span>© JobJab 2026</span></footer>
   </div>
   <div class="compare-toast" data-compare-toast role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
-
 </html>

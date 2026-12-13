@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Аккаунт — JobJab{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <h1>Аккаунт</h1>
+  <dl class="auth-details">
+    <dt>Email</dt><dd>{{ current_user.email }}</dd>
+    <dt>Роль</dt><dd>{{ 'Администратор' if current_user.role == 'admin' else 'Пользователь' }}</dd>
+  </dl>
+  <a href="{{ url_for('vacancy_catalog') }}">Перейти к вакансиям</a>
+</section>
+{% endblock %}
