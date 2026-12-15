@@ -1,0 +1,21 @@
+.favorite-toggle[aria-pressed="true"] {
+    color: #b42345;
+    border-color: currentColor;
+}
+
+.favorite-toggle:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+[data-favorites-empty][hidden] {
+    display: none;
+}
+
+.favorites-status {
+    text-align: center;
+}
+
+.favorites-status:empty {
+    display: none;
+}

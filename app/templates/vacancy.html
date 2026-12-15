@@ -48,6 +48,7 @@
       {% if original_url %}
       <a class="button" href="{{ original_url }}">Открыть на сайте источника ↗</a>
       {% endif %}
+      {% include 'favorite_button.html' %}
       {% if vacancy.status != 'closed' %}
       <button class="button button-outline compare-toggle" type="button" data-compare-id="{{ vacancy.id }}"
         aria-pressed="false" hidden>Сравнить</button>
