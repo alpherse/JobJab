@@ -13,6 +13,7 @@
   <meta name="favorites-csrf" content="{{ logout_csrf }}">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', path='/favorites.css') }}">
   <script defer src="{{ url_for('static', path='/favorites.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='/profile.css') }}">
 </head>
 
 <body>
@@ -31,6 +32,7 @@
         <div class="auth-nav">
           {% if current_user %}
           <a class="header-link" href="{{ url_for('favorites_page') }}">Избранное</a>
+          <a class="header-link" href="{{ url_for('recommendations_page') }}">Рекомендации</a>
           <a class="header-link" href="{{ url_for('account_page') }}">Аккаунт</a>
           {% if current_user.role == 'admin' %}<a class="header-link" href="{{ url_for('admin_page') }}">Админ</a>{%
           endif %}
