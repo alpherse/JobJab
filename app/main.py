@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, Response, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -9,12 +9,22 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.db import engine
 from app.vacancies import router as vacancy_router
 from app.comparison import router as comparison_router
+from app.auth import router as auth_router
 
 app = FastAPI(title="JobJab")
 app.mount("/static", StaticFiles(directory=Path(__file__).with_name("static")), name="static")
 app.include_router(vacancy_router)
 app.include_router(comparison_router)
+app.include_router(auth_router)
 logger = logging.getLogger(__name__)
+
+
+@app.middleware("http")
+async def prevent_personal_page_caching(request: Request, call_next):
+    response = await call_next(request)
+    if response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get(

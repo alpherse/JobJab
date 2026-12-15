@@ -4,6 +4,7 @@ from html import unescape
 from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
+from auth_smoke_test import main as auth_smoke_test
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -31,6 +32,8 @@ def main() -> None:
     detail = get(f"{detail_url.path}?{detail_url.query}")
     assert "Python-разработчик" in detail, "Vacancy title is missing"
     assert 'href="https://board-a.example/vacancies/100"' in detail, "Original link is missing"
+
+    auth_smoke_test()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ from alembic import context
 
 from app.db import engine
 from app.models import Base
+import app.auth_models  # Register account tables in Base.metadata.
 
 
 if context.is_offline_mode():
