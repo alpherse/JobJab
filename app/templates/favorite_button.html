@@ -1,0 +1,7 @@
+{% if current_user %}
+<button class="button button-outline favorite-toggle" type="button" data-favorite-id="{{ vacancy.id }}"
+    aria-pressed="false" disabled>♡ В избранное</button>
+{% else %}
+<a class="button button-outline" href="{{ url_for('login_page') }}" title="Войдите, чтобы сохранить вакансию">♡ В
+    избранное</a>
+{% endif %}

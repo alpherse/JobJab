@@ -91,6 +91,7 @@
               {% if vacancy.published_at %}
               <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>
               {% endif %}
+              {% include 'favorite_button.html' %}
               <button class="button button-outline compare-toggle" type="button" data-compare-id="{{ vacancy.id }}"
                 aria-pressed="false" hidden>Сравнить</button>
             </div>

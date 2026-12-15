@@ -10,12 +10,14 @@ from app.db import engine
 from app.vacancies import router as vacancy_router
 from app.comparison import router as comparison_router
 from app.auth import router as auth_router
+from app.favorites import router as favorites_router
 
 app = FastAPI(title="JobJab")
 app.mount("/static", StaticFiles(directory=Path(__file__).with_name("static")), name="static")
 app.include_router(vacancy_router)
 app.include_router(comparison_router)
 app.include_router(auth_router)
+app.include_router(favorites_router)
 logger = logging.getLogger(__name__)
 
 
