@@ -6,6 +6,7 @@ from urllib.request import urlopen
 
 from auth_smoke_test import main as auth_smoke_test
 from favorites_smoke_test import main as favorites_smoke_test
+from personalization_smoke_test import main as personalization_smoke_test
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -36,6 +37,7 @@ def main() -> None:
 
     auth_smoke_test()
     favorites_smoke_test()
+    personalization_smoke_test()
 
 
 if __name__ == "__main__":
