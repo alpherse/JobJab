@@ -1,41 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero" data-enter>
-  <div class="wrap">
-    <h1>Работа и стажировки <span class="industry">в IT</span></h1>
-    <p class="lead">Ищите вакансии с разных площадок в одном месте</p>
-    <form class="search-form app-frame" action="/catalog" role="search">
-      <label class="query">{{ icon('search') }}<input type="search" name="q" maxlength="150" aria-label="Должность или технология" placeholder="Должность или технология"></label>
-      <label class="region">{{ icon('pin') }}
-        <select name="region" aria-label="Регион">
-          <option value="">Все регионы</option>
-          {% for region in regions %}<option>{{ region }}</option>{% endfor %}
-        </select>{{ icon('down') }}
-      </label>
-      <button class="button">Найти вакансии</button>
+<section class="hero">
+  <div class="hero-content">
+    <p class="eyebrow light">ВАША КАРЬЕРА НАЧИНАЕТСЯ ЗДЕСЬ <span>✳</span></p>
+    <h1>Работа, которая<br><em>подходит вам.</em></h1>
+    <form action="{{ url_for('vacancy_catalog') }}" method="get" class="hero-search" role="search">
+      <label class="visually-hidden" for="hero-query">Должность или технология</label>
+      <span class="search-icon" aria-hidden="true">⌕</span><input id="hero-query" name="q" type="search" maxlength="150" placeholder="Должность или технология">
     </form>
-    <div class="tags">
-      {% for term in ['Python', 'Frontend', 'DevOps', 'Аналитик', 'Дизайнер'] %}
-      <a href="/catalog?q={{ term|urlencode }}">{{ term }}</a>
-      {% endfor %}
-    </div>
+    <div class="hero-tags"><span>ПОПРОБУЙТЕ:</span><a href="{{ url_for('vacancy_catalog') }}?q=Python">Python</a><a href="{{ url_for('vacancy_catalog') }}?q=DevOps">DevOps</a><a href="{{ url_for('vacancy_catalog') }}?q=аналитик">Аналитик</a><a href="{{ url_for('vacancy_catalog') }}?q=дизайнер">Дизайнер</a></div>
+  </div>
+  <div class="hero-bottom"><a href="#about">ЛИСТАЙ ВНИЗ ↓</a></div>
+</section>
+<section class="intro" id="about">
+  <div class="section-kicker"><span>01 / О ПРОЕКТЕ</span></div>
+  <div class="intro-heading"><h2>Карьера начинается<br><em>с правильного поиска.</em></h2><p>Мы собираем IT-вакансии из разных источников в одном месте, чтобы вы могли сосредоточиться на главном — найти своё.</p></div>
+  <div class="feature-grid">
+    <div class="feature"><span class="feature-number">01</span></span><h3>Больше<br>возможностей</h3><p>Вакансии из разных источников в одной ленте.</p></div>
+    <div class="feature"><span class="feature-number">02</span></span><h3>Удобный<br>поиск</h3><p>Выбирайте подходящий регион и формат работы.</p></div>
+    <div class="feature"><span class="feature-number">03</span></span><h3>Ничего<br>лишнего</h3><p>Переходите к вакансии на сайте источника.</p></div>
   </div>
 </section>
-<section class="wrap latest">
-  <div class="section-heading"><h2>Свежие вакансии</h2><a class="text-link" href="/catalog">Все вакансии {{ icon('arrow') }}</a></div>
-  {% if rows %}
-    {% include 'rows.html' %}
-  {% elif unavailable %}
-    <p class="empty-state">Не удалось загрузить вакансии. <a class="text-link" href="/">Попробовать ещё раз</a></p>
-  {% else %}
-    <p class="empty-state">Пока нет открытых вакансий.</p>
-  {% endif %}
-</section>
-<section id="sources" data-moment="word-highlight">
-  <div class="wrap">
-    <h2>Как работает JobJab</h2>
-    <p class="mo-wh__text">Мы собираем вакансии из внешних источников, включая «Работу России». Сравнивайте условия в каталоге, сохраняйте вакансии в <strong>избранное</strong> и откликайтесь на сайте источника.</p>
-  </div>
-</section>
-<script type="module" src="/static/moments/moments.js"></script>
+<section class="sources" id="sources"><div class="section-kicker"><span>02 / ИСТОЧНИКИ</span><span>ВСЁ В ОДНОМ МЕСТЕ</span></div><div class="sources-content"><div><h2>Один поиск.<br><em>Много путей.</em></h2><p>Собираем вакансии в одну ленту. Отклик — на стороне источника.</p><a class="cream-button" href="{{ url_for('vacancy_catalog') }}">Смотреть вакансии <span>↗</span></a></div><div class="source-list"><div><span>01</span> Площадки вакансий  </div><div><span>02</span> Карьерные сайты  </div><div><span>03</span> IT-компании  </div></div></div></section>
 {% endblock %}

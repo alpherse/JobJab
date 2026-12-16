@@ -8,7 +8,6 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import engine
@@ -85,32 +84,7 @@ def _vacancy_rows():
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request) -> HTMLResponse:
-    visible = Vacancy.status != "closed"
-    unavailable = False
-    try:
-        with Session(engine) as session:
-            rows = session.execute(
-                _vacancy_rows().where(visible)
-                .order_by(Vacancy.published_at.desc().nulls_last(), Vacancy.id.desc())
-                .limit(5)
-            ).all()
-            regions = session.scalars(
-                select(Vacancy.region).where(visible, Vacancy.region != "")
-                .distinct().order_by(Vacancy.region)
-            ).all()
-    except SQLAlchemyError:
-        rows, regions = [], []
-        unavailable = True
-    return templates.TemplateResponse(
-        request=request,
-        name="home.html",
-        context={"rows": rows, "regions": regions, "unavailable": unavailable},
-    )
-
-
-@router.get("/account", response_class=HTMLResponse)
-def account(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request=request, name="account.html", context={})
+    return templates.TemplateResponse(request=request, name="home.html", context={})
 
 
 @router.get("/catalog", response_class=HTMLResponse)
