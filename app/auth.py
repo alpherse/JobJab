@@ -264,7 +264,3 @@ def account_page(request: Request):
         return _redirect("/login")
     return templates.TemplateResponse(request=request, name="account.html", context={}, headers={"Cache-Control": "no-store"})
 
-
-@router.get("/admin", response_class=HTMLResponse)
-def admin_page(request: Request, user: Annotated[User, Depends(require_admin)]):
-    return templates.TemplateResponse(request=request, name="admin.html", context={}, headers={"Cache-Control": "no-store"})

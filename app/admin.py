@@ -1,0 +1,87 @@
+"""Administrator-only statistics, vacancy status management and import history."""
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.auth import read_form, require_admin, verify_csrf
+from app.auth_models import User
+from app.db import engine
+from app.models import Employer, ImportRun, Source, Vacancy
+from app.vacancies import VACANCY_STATUSES, _vacancy_rows, templates
+
+router = APIRouter(prefix='/admin', dependencies=[Depends(require_admin)], include_in_schema=False)
+PAGE_SIZE = 25
+IMPORT_STATUSES = {'running': 'В процессе', 'succeeded': 'Успешно', 'partial': 'Частично', 'failed': 'Ошибка'}
+
+
+def count(db, model):
+    return db.scalar(select(func.count()).select_from(model)) or 0
+
+
+@router.get('')
+def admin_page(request: Request):
+    with Session(engine) as db:
+        stats = [('Пользователи', count(db, User)), ('Вакансии', count(db, Vacancy)),
+                 ('Работодатели', count(db, Employer)), ('Источники', count(db, Source)),
+                 ('Запуски импорта', count(db, ImportRun))]
+        counts = dict(db.execute(select(Vacancy.status, func.count()).group_by(Vacancy.status)).all())
+    return templates.TemplateResponse(request=request, name='admin.html', context={'stats': stats, 'counts': counts})
+
+
+@router.get('/vacancies')
+def admin_vacancies(request: Request, q: Annotated[str, Query(max_length=150)] = '',
+                    status: Annotated[str, Query(max_length=16)] = '',
+                    page: Annotated[int, Query(ge=1)] = 1):
+    if status and status not in VACANCY_STATUSES:
+        raise HTTPException(422, 'Invalid vacancy status')
+    filters = []
+    q = q.strip()
+    if q:
+        filters.append(Vacancy.title.icontains(q, autoescape=True))
+    if status:
+        filters.append(Vacancy.status == status)
+    with Session(engine) as db:
+        total = db.scalar(select(func.count()).select_from(Vacancy).where(*filters)) or 0
+        last_page = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+        page = min(page, last_page)
+        rows = db.execute(_vacancy_rows().where(*filters).order_by(Vacancy.id.desc())
+                          .offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
+    return templates.TemplateResponse(request=request, name='admin_vacancies.html', context={
+        'rows': rows, 'q': q, 'status': status, 'page': page, 'last_page': last_page, 'total': total})
+
+
+@router.post('/vacancies/{vacancy_id}/status')
+def admin_vacancy_status(request: Request, vacancy_id: int, form: Annotated[dict, Depends(read_form)]):
+    verify_csrf(request, form.get('csrf_token', ''), authenticated=True)
+    status = form.get('status')
+    if status not in VACANCY_STATUSES:
+        raise HTTPException(422, 'Invalid vacancy status')
+    if not 0 < vacancy_id <= 2**63 - 1:
+        raise HTTPException(404, 'Vacancy not found')
+    with Session(engine) as db:
+        vacancy = db.get(Vacancy, vacancy_id, with_for_update=True)
+        if vacancy is None:
+            raise HTTPException(404, 'Vacancy not found')
+        vacancy.status = status
+        db.commit()
+    return RedirectResponse('/admin/vacancies', status_code=303)
+
+
+@router.get('/imports')
+def admin_imports(request: Request, status: Annotated[str, Query(max_length=16)] = '',
+                  page: Annotated[int, Query(ge=1)] = 1):
+    if status and status not in IMPORT_STATUSES:
+        raise HTTPException(422, 'Invalid import status')
+    filters = [ImportRun.status == status] if status else []
+    with Session(engine) as db:
+        total = db.scalar(select(func.count()).select_from(ImportRun).where(*filters)) or 0
+        last_page = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+        page = min(page, last_page)
+        rows = db.execute(select(ImportRun, Source.name).join(Source, ImportRun.source_id == Source.id)
+                          .where(*filters).order_by(ImportRun.started_at.desc(), ImportRun.id.desc())
+                          .offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
+    return templates.TemplateResponse(request=request, name='admin_imports.html', context={
+        'rows': rows, 'statuses': IMPORT_STATUSES, 'status': status, 'page': page, 'last_page': last_page, 'total': total})

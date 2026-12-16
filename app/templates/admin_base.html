@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Администрирование — JobJab{% endblock %}
+{% block content %}
+<section class="catalog-page">
+  <div class="catalog-intro">
+    <h1>Администрирование</h1>
+  </div>
+  <nav aria-label="Разделы администрирования">
+    <a class="text-link" href="{{ url_for('admin_page') }}">Статистика</a> ·
+    <a class="text-link" href="{{ url_for('admin_vacancies') }}">Модерация вакансий</a> ·
+    <a class="text-link" href="{{ url_for('admin_imports') }}">Журнал импорта</a>
+  </nav>
+  {% block admin_content %}{% endblock %}
+</section>
+{% endblock %}
