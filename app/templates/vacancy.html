@@ -5,6 +5,7 @@
   <a class="text-link back-link" href="{{ back_url }}">← К каталогу</a>
   <article class="detail-card">
     <header class="detail-header">
+      {{ save(vacancy, company_name) }}
       <p class="status{% if vacancy.status == 'closed' %} status-closed{% endif %}">{{ vacancy_statuses[vacancy.status] }}</p>
       <h1>{{ vacancy.title }}</h1>
       <p class="company">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
