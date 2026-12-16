@@ -1,10 +1,15 @@
-{% extends 'base.html' %}
-{% block title %}Администрирование — JobJab{% endblock %}
-{% block content %}
-<section class="auth-panel">
-  <h1>Администрирование</h1>
-  <p>Доступ предоставлен администратору.</p>
-  <p>Функции администрирования будут добавлены отдельно.</p>
-  <a href="{{ url_for('account_page') }}">Вернуться в аккаунт</a>
-</section>
+{% extends 'admin_base.html' %}
+{% block admin_content %}
+<h2>Статистика</h2>
+<ul class="vacancy-list">
+  {% for label, value in stats %}
+  <li class="vacancy-card"><strong>{{ label }}</strong>: {{ value }}</li>
+  {% endfor %}
+</ul>
+<h2>Вакансии по статусам</h2>
+<ul>
+  {% for key, label in vacancy_statuses.items() %}
+  <li>{{ label }}: {{ counts.get(key, 0) }}</li>
+  {% endfor %}
+</ul>
 {% endblock %}

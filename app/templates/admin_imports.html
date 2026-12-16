@@ -1,0 +1,27 @@
+{% extends 'admin_base.html' %}
+{% block admin_content %}
+<h2>Журнал импорта</h2>
+<form method="get" action="{{ url_for('admin_imports') }}" class="profile-form">
+  <label class="field">Статус<select name="status">
+      <option value="">Все</option>
+      {% for key, label in statuses.items() %}<option value="{{ key }}" {% if status==key %}selected{% endif %}>{{ label
+        }}</option>{% endfor %}
+    </select></label><button class="button" type="submit">Найти</button>
+</form>
+<p>Всего запусков: {{ total }}. Время указано в UTC.</p>
+<ul class="vacancy-list">
+  {% for run, source in rows %}
+  <li class="vacancy-card" data-import-run="{{ run.id }}">
+    <h3>#{{ run.id }} · {{ source }} · {{ statuses[run.status] }}</h3>
+    <p>Начало: {{ run.started_at.strftime('%d.%m.%Y %H:%M:%S %z') }}</p>
+    <p>Окончание: {{ run.finished_at.strftime('%d.%m.%Y %H:%M:%S %z') if run.finished_at else '—' }}</p>
+    <p>Получено: {{ run.received_count }} · Принято: {{ run.accepted_count }} · Отклонено: {{ run.rejected_count }}</p>
+    {% if run.error_message %}<p>Ошибка: {{ run.error_message }}</p>{% endif %}
+  </li>
+  {% else %}<li>Запусков импорта нет.</li>{% endfor %}
+</ul>
+<p>Страница {{ page }} из {{ last_page }}.
+  {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page-1) }}">Назад</a>{% endif %}
+  {% if page < last_page %}<a href="{{ request.url.include_query_params(page=page+1) }}">Далее</a>{% endif %}
+</p>
+{% endblock %}

@@ -14,6 +14,8 @@ from app.favorites import router as favorites_router
 from app.profile import router as profile_router
 from app.recommendations import router as recommendations_router
 
+from app.admin import router as admin_router
+
 app = FastAPI(title="JobJab")
 app.mount("/static", StaticFiles(directory=Path(__file__).with_name("static")), name="static")
 app.include_router(vacancy_router)
@@ -22,6 +24,7 @@ app.include_router(auth_router)
 app.include_router(favorites_router)
 app.include_router(profile_router)
 app.include_router(recommendations_router)
+app.include_router(admin_router)
 logger = logging.getLogger(__name__)
 
 
