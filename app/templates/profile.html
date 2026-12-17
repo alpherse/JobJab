@@ -1,31 +1,25 @@
 {% extends 'base.html' %}
 {% block title %}Профессиональный профиль — JobJab{% endblock %}
 {% block content %}
-<section class="auth-panel profile-panel">
-  <h1>Профессиональный профиль</h1>
-  <p>Укажите предпочтения для подбора вакансий. Все поля необязательные.</p>
+<section class="settings-page">
+  <h1>Аккаунт</h1>
+  {% include 'account_nav.html' %}
+  <section class="panel settings-content">
+  <h2>Профессиональный профиль</h2>
+  <p class="small-note">Все поля необязательные.</p>
   {% if saved %}<p role="status">Профиль сохранён.</p>{% endif %}
   {% if error %}<p role="alert" class="field-error">{{ error }}</p>{% endif %}
   <form method="post" action="{{ url_for('save_profile') }}" class="profile-form">
     <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
-    <label class="field">Желаемая должность<input name="title" maxlength="150" value="{{ profile.title or '' }}"
-        placeholder="Python-разработчик"></label>
-    <label class="field">Навыки через запятую<textarea name="skills" maxlength="500" rows="3"
-        placeholder="Python, SQL, Docker">{{ profile.skills or '' }}</textarea></label>
-    <label class="field">Уровень опыта<select name="experience_level">
-        <option value="">Любой</option>{% for key, label in experience_levels.items() %}<option value="{{ key }}" {% if
-          profile.experience_level==key %} selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select></label>
-    <label class="field">Регион<input name="region" maxlength="150" value="{{ profile.region or '' }}"
-        placeholder="Красноярск"></label>
-    <label class="field">Формат работы<select name="work_format">
-        <option value="">Любой</option>{% for key, label in work_formats.items() %}<option value="{{ key }}" {% if
-          profile.work_format==key %} selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select></label>
-    <label class="field">Зарплата от, ₽<input type="number" name="salary_min" min="1" max="1000000000" step="1"
-        value="{{ profile.salary_min or '' }}"></label>
-    <button class="button" type="submit">Сохранить</button>
+    <label class="field">Желаемая должность<input class="form-control" name="title" maxlength="150" value="{{ profile.title or '' }}" placeholder="Python-разработчик"></label>
+    <label class="field">Навыки через запятую<textarea class="form-control" name="skills" maxlength="500" rows="3" placeholder="Python, SQL, Docker">{{ profile.skills or '' }}</textarea></label>
+    <label class="field">Уровень опыта<select class="form-select" name="experience_level"><option value="">Любой</option>{% for key, label in experience_levels.items() %}<option value="{{ key }}"{% if profile.experience_level == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="field">Регион<input class="form-control" name="region" maxlength="150" value="{{ profile.region or '' }}" placeholder="Красноярск"></label>
+    <label class="field">Формат работы<select class="form-select" name="work_format"><option value="">Любой</option>{% for key, label in work_formats.items() %}<option value="{{ key }}"{% if profile.work_format == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="field">Зарплата от, ₽<input class="form-control" type="number" name="salary_min" min="1" max="1000000000" step="1" value="{{ profile.salary_min or '' }}"></label>
+    <button class="btn btn-primary button" type="submit">Сохранить</button>
   </form>
   <p><a class="text-link" href="{{ url_for('recommendations_page') }}">Перейти к рекомендациям</a></p>
+  </section>
 </section>
 {% endblock %}

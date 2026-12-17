@@ -1,15 +1,17 @@
 {% extends 'admin_base.html' %}
 {% block admin_content %}
-<h2>Статистика</h2>
-<ul class="vacancy-list">
-  {% for label, value in stats %}
-  <li class="vacancy-card"><strong>{{ label }}</strong>: {{ value }}</li>
-  {% endfor %}
-</ul>
-<h2>Вакансии по статусам</h2>
-<ul>
-  {% for key, label in vacancy_statuses.items() %}
-  <li>{{ label }}: {{ counts.get(key, 0) }}</li>
-  {% endfor %}
-</ul>
+<div class="stats-layout">
+  <section class="panel stats-panel">
+    <h2>Система</h2>
+    <dl class="stat-list">
+      {% for label, value in stats %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+  <section class="panel stats-panel">
+    <h2>Статусы вакансий</h2>
+    <dl class="stat-list">
+      {% for key, label in vacancy_statuses.items() %}<div><dt><span class="status-dot {{ key }}"></span>{{ label }}</dt><dd>{{ counts.get(key, 0) }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+</div>
 {% endblock %}

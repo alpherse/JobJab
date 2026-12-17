@@ -1,8 +1,3 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Вакансия не найдена — JobJab{% endblock %}
-{% block content %}
-<section class="detail detail-card">
-  <h1>Вакансия не найдена</h1>
-  <a class="text-link back-link" href="{{ back_url }}">← К каталогу</a>
-</section>
-{% endblock %}
+{% block content %}<section class="catalog-page"><h1>Вакансия не найдена</h1><a href="{{ back_url }}">Вернуться к каталогу</a></section>{% endblock %}

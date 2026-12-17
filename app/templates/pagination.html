@@ -1,0 +1,7 @@
+{% if last_page > 1 %}
+<nav class="pagination" aria-label="Страницы">
+  {% if page > 1 %}<a rel="prev" href="{{ request.url.include_query_params(page=page-1) }}">← Назад</a>{% endif %}
+  <span>{{ page }} из {{ last_page }}</span>
+  {% if page < last_page %}<a rel="next" href="{{ request.url.include_query_params(page=page+1) }}">Далее →</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,39 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Рекомендации — JobJab{% endblock %}
 {% block content %}
-<div class="catalog-page">
-  <div class="catalog-intro">
-    <h1>Рекомендации</h1>
-    <p>Вакансии, отсортированные по соответствию вашим предпочтениям.</p>
-  </div>
-  <p><a class="text-link" href="{{ url_for('profile_page') }}">Изменить профиль</a></p>
-  {% if not configured %}<p class="empty-state" data-profile-empty>Заполните профессиональный профиль, чтобы получить
-    рекомендации.</p>
-  {% elif not rows %}<p class="empty-state">Подходящих вакансий пока нет. Попробуйте изменить предпочтения.</p>
+<section>
+  <div class="page-heading"><h1>Рекомендации</h1><a href="{{ url_for('profile_page') }}">Изменить профиль</a></div>
+  {% if not configured %}<p class="panel empty-state" data-profile-empty>Заполните профессиональный профиль, чтобы получить рекомендации.</p>
+  {% elif not rows %}<p class="panel empty-state">Подходящих вакансий пока нет.</p>
   {% else %}
   <ul class="vacancy-list">
-    {% for row in rows %}{% set vacancy = row.vacancy %}
-    <li class="vacancy-card" data-recommendation-id="{{ vacancy.id }}" data-match-score="{{ row.score }}">
-      <article>
-        <div class="card-main">
-          <h3><a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}">{{ vacancy.title }}</a></h3>
-          <p>{{ row.company or vacancy.employer_name or 'Работодатель не указан' }}</p>
-          <p>{{ vacancy.region or '' }} · {{ work_formats.get(vacancy.work_format, vacancy.work_format) or 'Формат не
-            указан' }}</p>
-          <p>{% if row.reasons %}Совпадает: {{ row.reasons | join(', ') }}.{% endif %} {% if row.partial %}Частично: {{
-            row.partial | join(', ') }}.{% endif %}</p>
-        </div>
-        <div class="card-side">
-          <strong>{{ row.score }}% соответствия</strong>
-          <p>{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) }}</p>
-          {% include 'favorite_button.html' %}
-          <button class="button button-outline compare-toggle" type="button" data-compare-id="{{ vacancy.id }}"
-            aria-pressed="false" hidden>Сравнить</button>
-        </div>
-      </article>
-    </li>{% endfor %}
-  </ul>{% endif %}
-  <p>Процент отражает совпадение заполненных критериев, а не вероятность трудоустройства. Неизвестные данные вакансии не
-    дают баллов.</p>
-</div>
+    {% for row in rows %}
+    {% set vacancy = row.vacancy %}{% set company = row.company %}{% set match = row %}{% set detail_url = url_for('vacancy_detail', vacancy_id=vacancy.id) %}{% set allow_compare = true %}
+    <li class="vacancy-card" data-recommendation-id="{{ vacancy.id }}" data-match-score="{{ row.score }}">{% include 'listing.html' %}</li>
+    {% endfor %}
+  </ul>
+  <p class="small-note">Процент отражает совпадение заполненных критериев, а не вероятность трудоустройства. Неизвестные данные вакансии не дают баллов.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -1,39 +1,25 @@
 {% extends 'admin_base.html' %}
 {% block admin_content %}
-<h2>Модерация вакансий</h2>
-<form method="get" action="{{ url_for('admin_vacancies') }}" class="profile-form">
-  <label class="field">Название<input name="q" maxlength="150" value="{{ q }}"></label>
-  <label class="field">Статус<select name="status">
-      <option value="">Все</option>
-      {% for key, label in vacancy_statuses.items() %}<option value="{{ key }}" {% if status==key %}selected{% endif %}>
-        {{ label }}</option>{% endfor %}
-    </select></label>
-  <button class="button" type="submit">Найти</button>
+<form method="get" action="{{ url_for('admin_vacancies') }}" class="panel admin-filter">
+  <label class="field">Название<input class="form-control" name="q" maxlength="150" value="{{ q }}"></label>
+  <label class="field">Статус<select class="form-select" name="status"><option value="">Все</option>{% for key, label in vacancy_statuses.items() %}<option value="{{ key }}"{% if status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="btn btn-primary" type="submit">Найти</button>
 </form>
-<p>Всего: {{ total }}. Статус может обновиться при повторном импорте из источника.</p>
-<ul class="vacancy-list">
-  {% for vacancy, source, company in rows %}
-  <li class="vacancy-card" data-admin-vacancy="{{ vacancy.id }}">
-    <article>
-      <div class="card-main">
-        <h3><a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}">{{ vacancy.title }}</a></h3>
-        <p>{{ company or vacancy.employer_name or 'Работодатель не указан' }} · {{ source }}</p>
-        <p>Текущий статус: {{ vacancy_statuses[vacancy.status] }}</p>
-      </div>
-      <form class="card-side" method="post" action="{{ url_for('admin_vacancy_status', vacancy_id=vacancy.id) }}">
+<p class="result-count">Всего: {{ total }}</p>
+<div class="panel table-scroll"><table class="admin-table">
+  <thead><tr><th scope="col">Вакансия</th><th scope="col">Статус</th><th scope="col">Изменить статус</th></tr></thead>
+  <tbody>{% for vacancy, source, company in rows %}
+    <tr data-admin-vacancy="{{ vacancy.id }}">
+      <td><a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id) }}">{{ vacancy.title }}</a><div class="entry-meta">{{ company or vacancy.employer_name or 'Работодатель не указан' }} · {{ source }}</div></td>
+      <td><span class="status-dot {{ vacancy.status }}"></span>{{ vacancy_statuses[vacancy.status] }}</td>
+      <td><form class="status-form" method="post" action="{{ url_for('admin_vacancy_status', vacancy_id=vacancy.id) }}">
         <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
-        <label class="field">Статус<select name="status">
-            {% for key, label in vacancy_statuses.items() %}<option value="{{ key }}" {% if vacancy.status==key
-              %}selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select></label>
-        <button class="button" type="submit">Сохранить</button>
-      </form>
-    </article>
-  </li>
-  {% else %}<li>Вакансии не найдены.</li>{% endfor %}
-</ul>
-<p>Страница {{ page }} из {{ last_page }}.
-  {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page-1) }}">Назад</a>{% endif %}
-  {% if page < last_page %}<a href="{{ request.url.include_query_params(page=page+1) }}">Далее</a>{% endif %}
-</p>
+        <select class="form-select form-select-sm" name="status" aria-label="Статус: {{ vacancy.title }}">{% for key, label in vacancy_statuses.items() %}<option value="{{ key }}"{% if vacancy.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Сохранить</button>
+      </form></td>
+    </tr>
+  {% else %}<tr><td colspan="3">Вакансии не найдены.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="small-note">Повторный импорт может обновить статус вакансии.</p>
+{% include 'pagination.html' %}
 {% endblock %}
