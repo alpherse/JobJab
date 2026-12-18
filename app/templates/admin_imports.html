@@ -9,7 +9,7 @@
 <thead><tr><th scope="col">ID / Источник</th><th scope="col">Статус</th><th scope="col">Начало / Окончание</th><th scope="col" class="number">Получено</th><th scope="col" class="number">Принято</th><th scope="col" class="number">Отклонено</th></tr></thead>
 <tbody>{% for run, source in rows %}
 <tr data-import-run="{{ run.id }}"><td>#{{ run.id }} · {{ source }}{% if run.error_message %}<details class="import-error"><summary>Ошибка</summary><p>{{ run.error_message }}</p></details>{% endif %}</td><td><span class="status-dot {{ run.status }}"></span>{{ statuses[run.status] }}</td><td class="time-cell">{{ run.started_at.strftime('%d.%m.%Y %H:%M:%S') }}<div class="entry-meta">{{ run.finished_at.strftime('%d.%m.%Y %H:%M:%S') if run.finished_at else '—' }}</div></td><td class="number">{{ run.received_count }}</td><td class="number">{{ run.accepted_count }}</td><td class="number">{{ run.rejected_count }}</td></tr>
-{% else %}<tr><td colspan="6">Запусков импорта нет.</td></tr>{% endfor %}</tbody>
+{% else %}<tr><td colspan="6">Запусков импорта нет</td></tr>{% endfor %}</tbody>
 </table></div>
 {% include 'pagination.html' %}
 {% endblock %}

@@ -21,7 +21,7 @@
   async function api(path, method = 'GET') {
     const response = await fetch(path, {method, credentials: 'same-origin', cache: 'no-store', headers: {'X-CSRF-Token': meta.content}});
     if (response.status === 401) { location.assign('/login'); throw new Error('Войдите в аккаунт'); }
-    if (!response.ok) throw new Error('Не удалось обновить избранное. Попробуйте ещё раз.');
+    if (!response.ok) throw new Error('Не удалось обновить избранное — попробуйте ещё раз');
     return response.json();
   }
   async function init() {

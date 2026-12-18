@@ -10,7 +10,7 @@
     <label>Email<input class="form-control" type="email" name="email" value="{{ email }}" required maxlength="254" autocomplete="email"></label>
     <label>Пароль<input class="form-control" type="password" name="password" required maxlength="128" {% if registering %}minlength="10" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
     {% if registering %}
-    <p class="auth-hint">От 10 до 128 символов.</p>
+    <p class="auth-hint">От 10 до 128 символов</p>
     <label>Повторите пароль<input class="form-control" type="password" name="password_confirm" required minlength="10" maxlength="128" autocomplete="new-password"></label>
     {% endif %}
     <button class="btn btn-primary auth-submit" type="submit">{{ 'Создать аккаунт' if registering else 'Войти' }}</button>

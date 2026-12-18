@@ -3,8 +3,8 @@
 {% block content %}
 <section>
   <div class="page-heading"><h1>Рекомендации</h1><a href="{{ url_for('profile_page') }}">Изменить профиль</a></div>
-  {% if not configured %}<p class="panel empty-state" data-profile-empty>Заполните профессиональный профиль, чтобы получить рекомендации.</p>
-  {% elif not rows %}<p class="panel empty-state">Подходящих вакансий пока нет.</p>
+  {% if not configured %}<p class="panel empty-state" data-profile-empty>Заполните профессиональный профиль, чтобы получить рекомендации</p>
+  {% elif not rows %}<p class="panel empty-state">Подходящих вакансий пока нет</p>
   {% else %}
   <ul class="vacancy-list">
     {% for row in rows %}
@@ -12,7 +12,7 @@
     <li class="vacancy-card" data-recommendation-id="{{ vacancy.id }}" data-match-score="{{ row.score }}">{% include 'listing.html' %}</li>
     {% endfor %}
   </ul>
-  <p class="small-note">Процент отражает совпадение заполненных критериев, а не вероятность трудоустройства. Неизвестные данные вакансии не дают баллов.</p>
+  <p class="small-note">Процент отражает совпадение заполненных критериев, а не вероятность трудоустройства; неизвестные данные вакансии не дают баллов</p>
   {% endif %}
 </section>
 {% endblock %}

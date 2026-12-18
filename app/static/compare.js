@@ -63,7 +63,7 @@
   function change(ids, message) {
     const persisted = write(ids);
     updateControls(read());
-    announce(persisted ? message : 'Хранилище браузера недоступно. Выбор не сохранится при переходе.');
+    announce(persisted ? message : 'Хранилище браузера недоступно — выбор не сохранится при переходе');
     if (page) load();
   }
 
@@ -76,7 +76,7 @@
     if (ids.includes(id)) {
       change(ids.filter((item) => item !== id), 'Вакансия удалена из сравнения');
     } else if (ids.length >= LIMIT) {
-      announce(`Можно сравнить не более ${LIMIT} вакансий. Удалите одну из выбранных.`);
+      announce(`Можно сравнить не более ${LIMIT} вакансий — удалите одну из выбранных`);
     } else {
       change([...ids, id], 'Вакансия добавлена к сравнению');
     }
@@ -192,7 +192,7 @@
     notice.hidden = true;
     wrap.hidden = true;
     if (!ids.length) {
-      setMessage('Пока ничего не выбрано. Добавьте в каталоге хотя бы две вакансии для сравнения.');
+      setMessage('Добавьте в каталоге хотя бы две вакансии для сравнения');
       return;
     }
     setMessage('Загрузка сравнения…');
@@ -210,18 +210,18 @@
         updateControls(remaining);
         total.textContent = String(remaining.length);
         page.querySelector('[data-compare-clear]').disabled = remaining.length === 0;
-        notice.textContent = `Недоступные или закрытые вакансии удалены из сравнения: ${missing.size}.`;
+        notice.textContent = `Недоступные или закрытые вакансии удалены из сравнения: ${missing.size}`;
         notice.hidden = false;
       }
       if (data.vacancies.length === 0) {
-        setMessage('Нет доступных вакансий для сравнения. Выберите новые в каталоге.');
+        setMessage('Нет доступных вакансий для сравнения — выберите новые в каталоге');
         return;
       }
-      setMessage(data.vacancies.length === 1 ? 'Добавьте ещё одну вакансию, чтобы увидеть различия.' : '');
+      setMessage(data.vacancies.length === 1 ? 'Добавьте ещё одну вакансию, чтобы увидеть различия' : '');
       render(data.vacancies);
     } catch (error) {
       if (controller.signal.aborted) return;
-      setMessage('Не удалось загрузить вакансии. Обновите страницу и попробуйте снова. Ваш выбор сохранён.');
+      setMessage('Не удалось загрузить вакансии — выбор сохранён, попробуйте обновить страницу');
     }
   }
 

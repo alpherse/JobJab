@@ -28,7 +28,7 @@
       </label>
       {% if q or region or work_format or published_from %}<a class="reset-link" href="{{ url_for('vacancy_catalog') }}">Сбросить</a>{% endif %}
     </div>
-    {% if date_error %}<p id="date-error" class="field-error" role="alert">Укажи дату в формате ГГГГ-ММ-ДД.</p>{% endif %}
+    {% if date_error %}<p id="date-error" class="field-error" role="alert">Укажи дату в формате ГГГГ-ММ-ДД</p>{% endif %}
   </form>
   <p class="result-count">Найдено: {{ total }}</p>
   {% if rows %}
@@ -41,7 +41,7 @@
     <li class="vacancy-card">{% include 'listing.html' %}</li>
     {% endfor %}
   </ul>
-  {% else %}<p class="panel empty-state">Вакансии не найдены.</p>{% endif %}
+  {% else %}<p class="panel empty-state">Вакансии не найдены</p>{% endif %}
   {% include 'pagination.html' %}
 </section>
 {% endblock %}
