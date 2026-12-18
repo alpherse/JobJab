@@ -57,7 +57,7 @@
       const selected = ids.includes(button.dataset.compareId);
       button.hidden = false;
       button.setAttribute('aria-pressed', String(selected));
-      button.textContent = selected ? '✓ В сравнении' : '＋ Сравнить';
+      button.querySelector('span').textContent = selected ? 'В сравнении' : 'Сравнить';
     });
   }
   function change(ids, message) {
@@ -152,7 +152,12 @@
       const th = element('th', label);
       th.scope = 'row';
       row.append(th);
-      const values = vacancies.map((vacancy) => vacancy[key] ?? 'Не указано');
+      const values = vacancies.map((vacancy) => {
+        const value = vacancy[key] ?? 'Не указано';
+        if (key === 'work_format' && value === 'office') return 'В офисе';
+        if (key === 'salary') return value.replace(' RUB', ' ₽').replace('–', ' – ');
+        return value;
+      });
       const equal = new Set(values).size <= 1;
       row.dataset.compareEqual = String(equal);
       if (!equal) row.classList.add('compare-different');

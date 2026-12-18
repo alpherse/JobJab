@@ -5,8 +5,8 @@
   <a class="back-link" href="{{ back_url }}">← К каталогу</a>
   <article class="panel detail-card">
     <header class="detail-header">
-      <div class="detail-title"><h1>{{ vacancy.title }}</h1>{% include 'favorite_button.html' %}</div>
-      <p class="detail-salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') }}</p>
+      <div class="detail-title">{% include 'employer_icon.html' %}<h1>{{ vacancy.title }}</h1>{% include 'favorite_button.html' %}</div>
+      <p class="detail-salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') | replace('–', ' – ') }}</p>
       <p class="company-name">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
       <p class="entry-meta"><span class="status-dot {{ vacancy.status }}"></span>{{ vacancy_statuses[vacancy.status] }}</p>
     </header>
@@ -20,7 +20,7 @@
     {% if vacancy.description %}<section class="description"><h2>Описание</h2><div class="description-text">{{ vacancy.description }}</div></section>{% endif %}
     <div class="compare-detail-actions">
       {% if original_url %}<a class="btn btn-primary" href="{{ original_url }}">Открыть на сайте источника ↗</a>{% endif %}
-      {% if vacancy.status != 'closed' %}<button class="btn btn-outline-secondary compare-toggle" type="button" data-compare-id="{{ vacancy.id }}" aria-pressed="false" hidden>Сравнить</button>{% endif %}
+      {% if vacancy.status != 'closed' %}{% include 'compare_button.html' %}{% endif %}
     </div>
   </article>
 </section>

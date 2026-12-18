@@ -53,6 +53,11 @@ class VacancyInput(ImportModel):
     employer: EmployerInput | None = None
     description: str | None = None
     region: NonEmpty | None = None
+    schedule: NonEmpty | None = None
+    hours_per_day: Annotated[int, Field(ge=1, le=24)] | None = None
+    employment_type: NonEmpty | None = None
+    specialization: NonEmpty | None = None
+    education: NonEmpty | None = None
     work_format: ShortText | None = None
     experience_level: ShortText | None = None
     salary_min: Salary | None = None

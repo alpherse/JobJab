@@ -59,6 +59,20 @@ def _vacancy(record: object) -> dict:
     if isinstance(employment, str) and "дистанцион" in employment.casefold():
         vacancy["work_format"] = "remote"
 
+    requirements = raw.get("requirement")
+    category = raw.get("category")
+    for field, value in {
+        "schedule": raw.get("schedule"),
+        "employment_type": employment,
+        "specialization": category.get("specialisation") if isinstance(category, dict) else None,
+        "education": requirements.get("education") if isinstance(requirements, dict) else None,
+    }.items():
+        if isinstance(value, str) and value.strip():
+            vacancy[field] = value.strip()
+    hours = raw.get("hours_per_day")
+    if str(hours).isdecimal() and len(str(hours)) <= 2 and 1 <= int(hours) <= 24:
+        vacancy["hours_per_day"] = int(hours)
+
     for field in ("salary_min", "salary_max"):
         if field in raw:
             value = raw[field]

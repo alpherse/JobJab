@@ -1,17 +1,32 @@
+{% set employer = company or vacancy.employer_name or 'Работодатель не указан' %}
+{% set heading = 'h3' if listing_source is defined else 'h2' %}
 <article class="vacancy-entry">
+  {% include 'employer_icon.html' %}
   <div class="entry-info">
-    <h2><a href="{{ detail_url }}">{{ vacancy.title }}</a></h2>
-    <p class="company-name">{{ company or vacancy.employer_name or 'Работодатель не указан' }}</p>
-    <p class="entry-meta">{% if vacancy.region %}{{ vacancy.region }}{% endif %}{% if vacancy.work_format %}{% if vacancy.region %} · {% endif %}{{ work_formats.get(vacancy.work_format, 'В офисе' if vacancy.work_format == 'office' else vacancy.work_format) }}{% endif %}{% if vacancy.status == 'closed' %} · Закрыта{% endif %}</p>
-    {% if match is defined %}<p class="entry-meta">{% if match.reasons %}Совпадает: {{ match.reasons | join(', ') }}{% endif %}{% if match.partial %}{% if match.reasons %} · {% endif %}Частично: {{ match.partial | join(', ') }}{% endif %}</p>{% endif %}
+    <{{ heading }} class="entry-title"><a href="{{ detail_url }}">{{ vacancy.title }}</a></{{ heading }}>
+    <div class="company-line">
+      <span class="company-name">{{ employer }}</span>
+      {% if vacancy.region %}<span class="location">{{ icon('pin', 16) }}{{ vacancy.region }}</span>{% endif %}
+    </div>
+    {% if match is defined %}
+      <p class="match-score">{{ match.score }}% соответствия</p>
+      {% if match.reasons %}<p class="entry-meta">Совпадает: {{ match.reasons | join(', ') }}</p>{% endif %}
+      {% if match.partial %}<p class="entry-meta">Частично: {{ match.partial | join(', ') }}</p>{% endif %}
+    {% endif %}
   </div>
   <div class="entry-price">
-    <p class="salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') }}</p>
-    {% if match is defined %}<p class="match-score">{{ match.score }}% соответствия</p>{% endif %}
-    {% if listing_source is defined %}<p class="entry-meta">{{ listing_source }}{% if vacancy.published_at %} · <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>{% endif %}</p>{% endif %}
-    <div class="entry-controls">
-      {% if allow_compare and vacancy.status != 'closed' %}<button class="btn btn-outline-secondary btn-sm compare-toggle" type="button" data-compare-id="{{ vacancy.id }}" aria-pressed="false" hidden>Сравнить</button>{% endif %}
-      {% include 'favorite_button.html' %}
-    </div>
+    <p class="salary">{% if vacancy.salary_min is none and vacancy.salary_max is none %}Зарплата не указана{% else %}{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') | replace('–', ' – ') }}{% endif %}</p>
+    {% if listing_source is defined %}
+    <p class="entry-meta">{{ listing_source }}{% if vacancy.published_at %} · <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>{% endif %}</p>
+    {% endif %}
+  </div>
+  <div class="entry-tags">
+    {% if vacancy.work_format %}<span>{{ work_formats.get(vacancy.work_format, 'В офисе' if vacancy.work_format == 'office' else vacancy.work_format) }}</span>{% endif %}
+    {% if vacancy.experience_level %}<span>{{ experience_levels.get(vacancy.experience_level, vacancy.experience_level) }}</span>{% endif %}
+    {% if vacancy.status == 'closed' %}<span class="closed">Закрыта</span>{% endif %}
+  </div>
+  <div class="entry-controls">
+    {% if allow_compare and vacancy.status != 'closed' %}{% include 'compare_button.html' %}{% endif %}
+    {% include 'favorite_button.html' %}
   </div>
 </article>

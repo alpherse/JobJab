@@ -9,6 +9,7 @@ from sqlalchemy import (
     Identity,
     Index,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -83,6 +84,11 @@ class Vacancy(Base):
     title: Mapped[str] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     region: Mapped[str | None] = mapped_column(Text)
+    schedule: Mapped[str | None] = mapped_column(Text)
+    hours_per_day: Mapped[int | None] = mapped_column(SmallInteger)
+    employment_type: Mapped[str | None] = mapped_column(Text)
+    specialization: Mapped[str | None] = mapped_column(Text)
+    education: Mapped[str | None] = mapped_column(Text)
     work_format: Mapped[str | None] = mapped_column(String(32))
     experience_level: Mapped[str | None] = mapped_column(String(32))
     salary_min: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))

@@ -10,6 +10,11 @@
         {
           "external_id": "100",
           "title": "Python-разработчик",
+          "schedule": "5/2",
+          "hours_per_day": 8,
+          "employment_type": "Полная занятость",
+          "specialization": "Backend",
+          "education": "Высшее",
           "original_url": "https://board-a.example/vacancies/100",
           "employer": {
             "external_id": "42",
@@ -29,6 +34,11 @@
         {
           "external_id": "101",
           "title": "Инженер DevOps",
+          "schedule": "Сменный график",
+          "hours_per_day": 12,
+          "employment_type": "Полная занятость",
+          "specialization": "DevOps",
+          "education": "Среднее профессиональное",
           "original_url": "https://board-a.example/vacancies/101",
           "employer": {
             "external_id": "85",
@@ -42,6 +52,11 @@
         {
           "external_id": "102",
           "title": "Frontend-разработчик",
+          "schedule": "Гибкий график",
+          "hours_per_day": 4,
+          "employment_type": "Частичная занятость",
+          "specialization": "Frontend",
+          "education": "Не требуется",
           "original_url": "https://board-a.example/vacancies/102",
           "employer": {
             "external_id": "90",
@@ -70,6 +85,11 @@
         {
           "external_id": "100",
           "title": "Инженер по тестированию",
+          "schedule": "5/2",
+          "hours_per_day": 8,
+          "employment_type": "Полная занятость",
+          "specialization": "Тестирование",
+          "education": "Не требуется",
           "original_url": "https://board-b.example/jobs/100",
           "employer": {
             "external_id": "74",
@@ -83,6 +103,11 @@
         {
           "external_id": "101",
           "title": "Go-разработчик",
+          "schedule": "5/2",
+          "hours_per_day": 8,
+          "employment_type": "Полная занятость",
+          "specialization": "Backend",
+          "education": "Высшее",
           "original_url": "https://board-b.example/jobs/101",
           "employer": {
             "external_id": "75",

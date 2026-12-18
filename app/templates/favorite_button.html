@@ -1,1 +1,5 @@
-{% if current_user %}<button class="favorite-toggle" type="button" data-favorite-id="{{ vacancy.id }}" aria-pressed="false" aria-label="Добавить в избранное" title="Добавить в избранное" disabled><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>{% endif %}
+{% if current_user %}
+<button type="button" class="favorite-toggle" data-favorite-id="{{ vacancy.id }}" aria-pressed="false" aria-label="Добавить в избранное" title="Добавить в избранное" disabled>{{ icon('heart', 21) }}</button>
+{% else %}
+<a class="favorite-toggle" href="{{ url_for('login_page') }}" aria-label="Войти, чтобы добавить в избранное" title="Войти, чтобы добавить в избранное">{{ icon('heart', 21) }}</a>
+{% endif %}
