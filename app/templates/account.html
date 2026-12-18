@@ -10,5 +10,24 @@
       <div><dt>Роль</dt><dd>{{ 'Администратор' if current_user.role == 'admin' else 'Пользователь' }}</dd></div>
     </dl>
   </div>
+  <section class="panel account-panel mt-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h2 class="mb-0">Профессиональный профиль</h2>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('profile_page') }}">{{ 'Редактировать' if configured else 'Заполнить' }}</a>
+    </div>
+    {% if saved %}<p class="text-success mb-3" role="status">Профиль сохранён</p>{% endif %}
+    {% if configured %}
+    <dl class="account-info">
+      <div><dt>Желаемая должность</dt><dd>{{ profile.title or 'Не указана' }}</dd></div>
+      <div><dt>Навыки</dt><dd>{{ profile.skills or 'Не указаны' }}</dd></div>
+      <div><dt>Уровень опыта</dt><dd>{{ experience_levels.get(profile.experience_level, 'Любой') }}</dd></div>
+      <div><dt>Регион</dt><dd>{{ profile.region or 'Не указан' }}</dd></div>
+      <div><dt>Формат работы</dt><dd>{{ work_formats.get(profile.work_format, 'Любой') }}</dd></div>
+      <div><dt>Зарплата</dt><dd>{{ profile.salary_min | salary(none, '₽') }}</dd></div>
+    </dl>
+    {% else %}
+    <p class="empty-state mb-0">Профиль пока не заполнен</p>
+    {% endif %}
+  </section>
 </section>
 {% endblock %}

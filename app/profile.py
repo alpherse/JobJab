@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -22,31 +22,50 @@ def validate_profile(form):
     values = {field: form.get(field, '').strip() or None for field in FIELDS}
     for field, limit in [('title', 150), ('skills', 500), ('region', 150)]:
         if values[field] and (len(values[field]) > limit or '\x00' in values[field]):
-            raise ValueError('Некорректный текст или превышена допустимая длина поля.')
+            raise ValueError('Некорректный текст или превышена допустимая длина поля')
     if values['work_format'] and values['work_format'] not in WORK_FORMATS:
-        raise ValueError('Некорректный формат работы.')
+        raise ValueError('Некорректный формат работы')
     if values['experience_level'] and values['experience_level'] not in EXPERIENCE_LEVELS:
-        raise ValueError('Некорректный уровень опыта.')
+        raise ValueError('Некорректный уровень опыта')
     if values['salary_min']:
         salary = values['salary_min']
         if not salary.isascii() or not salary.isdecimal() or len(salary) > 10 or not 1 <= int(salary) <= 1000000000:
-            raise ValueError('Укажите зарплату от 1 до 1 000 000 000 рублей.')
+            raise ValueError('Укажите зарплату от 1 до 1 000 000 000 рублей')
         values['salary_min'] = int(salary)
     return values
 
 
-def render(request, values, error='', status=200, saved=False):
-    return templates.TemplateResponse(request=request, name='profile.html', context={'profile': values, 'error': error, 'saved': saved}, status_code=status)
+def load_profile(user_id):
+    with Session(engine) as db:
+        return profile_values(db.get(UserProfile, user_id))
 
 
-@router.get('/profile')
-def profile_page(request: Request, saved: bool = False):
+@router.get('/account', response_class=HTMLResponse)
+def account_page(request: Request, saved: bool = False):
     user = get_current_user(request)
     if not user:
         return RedirectResponse('/login', status_code=303)
-    with Session(engine) as db:
-        values = profile_values(db.get(UserProfile, user.id))
-    return render(request, values, saved=saved)
+    values = load_profile(user.id)
+    return templates.TemplateResponse(
+        request=request, name='account.html',
+        context={'profile': values, 'configured': any(values.values()), 'saved': saved},
+        headers={'Cache-Control': 'no-store'},
+    )
+
+
+def render(request, values, error='', status=200):
+    return templates.TemplateResponse(
+        request=request, name='profile.html', context={'profile': values, 'error': error},
+        status_code=status, headers={'Cache-Control': 'no-store'},
+    )
+
+
+@router.get('/profile', response_class=HTMLResponse)
+def profile_page(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse('/login', status_code=303)
+    return render(request, load_profile(user.id))
 
 
 @router.post('/profile')
@@ -60,4 +79,4 @@ def save_profile(request: Request, user: Annotated[User, Depends(require_user)],
         statement = insert(UserProfile).values(user_id=user.id, **values)
         db.execute(statement.on_conflict_do_update(index_elements=['user_id'], set_={**values, 'updated_at': func.now()}))
         db.commit()
-    return RedirectResponse('/profile?saved=true', status_code=303)
+    return RedirectResponse('/account?saved=true', status_code=303, headers={'Cache-Control': 'no-store'})

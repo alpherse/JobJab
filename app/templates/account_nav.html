@@ -1,5 +1,7 @@
 <nav class="section-tabs" aria-label="Аккаунт">
-  <a href="{{ url_for('account_page') }}"{% if request.url.path == '/account' %} aria-current="page"{% endif %}>Общие сведения</a>
-  <a href="{{ url_for('profile_page') }}"{% if request.url.path == '/profile' %} aria-current="page"{% endif %}>Профиль</a>
-  {% if current_user.role == 'admin' %}<a href="{{ url_for('admin_page') }}"{% if request.url.path.startswith('/admin') %} aria-current="page"{% endif %}>Администрирование</a>{% endif %}
+  <a href="{{ url_for('account_page') }}"{% if request.url.path in ['/account', '/profile'] %} aria-current="page"{% endif %}>Профиль</a>
+  <a href="{{ url_for('settings_page') }}"{% if request.url.path.startswith('/settings') %} aria-current="page"{% endif %}>Настройки</a>
+  {% if current_user.role == 'admin' %}
+  <a href="{{ url_for('admin_page') }}"{% if request.url.path.startswith('/admin') %} aria-current="page"{% endif %}>Администрирование</a>
+  {% endif %}
 </nav>

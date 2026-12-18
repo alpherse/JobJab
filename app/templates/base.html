@@ -6,10 +6,10 @@
   <title>{% block title %}JobJab — IT-вакансии{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='/vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='/jobjab.css') }}">
-  <script defer src="{{ url_for('static', path='/compare.js') }}"></script>
+  <script defer src="{{ url_for('static', path='/compare.js') }}?v=5"></script>
   {% if current_user %}
   <meta name="favorites-csrf" content="{{ logout_csrf }}">
-  <script defer src="{{ url_for('static', path='/favorites.js') }}?v=4"></script>
+  <script defer src="{{ url_for('static', path='/favorites.js') }}?v=5"></script>
   {% endif %}
 </head>
 <body>
@@ -27,7 +27,7 @@
       </nav>
       <div class="user-nav">
         {% if current_user %}
-        <a href="{{ url_for('account_page') }}"{% if path in ['/account', '/profile'] or path.startswith('/admin') %} aria-current="page"{% endif %}>Аккаунт</a>
+        <a href="{{ url_for('account_page') }}"{% if path in ['/account', '/profile'] or path.startswith('/settings') or path.startswith('/admin') %} aria-current="page"{% endif %}>Аккаунт</a>
         <form method="post" action="{{ url_for('logout') }}">
           <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
           <button type="submit" class="logout-link">Выйти</button>

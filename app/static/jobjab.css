@@ -109,7 +109,8 @@ p { margin: 0 0 .5rem; }
 .account-info > div, .stat-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 12px 0; border-bottom: 1px solid #e7eaed; }
 .account-info > div:first-child, .stat-list > div:first-child { padding-top: 0; }
 .account-info > div:last-child, .stat-list > div:last-child { padding-bottom: 0; border: 0; }
-.account-info dd { overflow-wrap: anywhere; text-align: right; }
+.account-info dd { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.account-info dt { flex-shrink: 0; max-width: 45%; }
 .settings-content h2 { margin-bottom: 8px; }
 .profile-form, .auth-form { display: grid; gap: 15px; margin: 17px 0; }
 .profile-form .btn { justify-self: start; }

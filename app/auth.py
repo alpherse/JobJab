@@ -164,17 +164,27 @@ def _redirect(path: str) -> RedirectResponse:
     return RedirectResponse(path, status_code=303, headers={"Cache-Control": "no-store"})
 
 
-def _new_session(db: Session, user_id: int) -> str:
+def _verify_password(stored_hash: str, password: str) -> bool:
+    if not 0 < len(password) <= 128:
+        return False
+    try:
+        return password_hasher.verify(stored_hash, password)
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+def _new_session(db: Session, user_id: int, *, cleanup_expired: bool = True) -> str:
     token = secrets.token_urlsafe(32)
-    db.execute(delete(UserSession).where(UserSession.expires_at <= func.now()))
+    if cleanup_expired:
+        db.execute(delete(UserSession).where(UserSession.expires_at <= func.now()))
     now = datetime.now(timezone.utc)
     db.add(UserSession(token_hash=_hash_token(token), user_id=user_id,
                        created_at=now, expires_at=now + timedelta(seconds=SESSION_SECONDS)))
     return token
 
 
-def _signed_in(token: str) -> RedirectResponse:
-    response = _redirect("/account")
+def _signed_in(token: str, path: str = "/account") -> RedirectResponse:
+    response = _redirect(path)
     _cookie(response, SESSION_COOKIE, token, SESSION_SECONDS)
     _clear_cookie(response, CSRF_COOKIE)
     return response
@@ -194,11 +204,11 @@ def register(request: Request, form: Annotated[dict, Depends(read_form)]):
     try:
         email = _email(raw_email)
     except EmailNotValidError:
-        return _form_page(request, "register", email=raw_email, error="Введите корректный email.", status_code=422)
+        return _form_page(request, "register", email=raw_email, error="Введите корректный email", status_code=422)
     if not 10 <= len(password) <= 128:
-        return _form_page(request, "register", email=email, error="Пароль должен содержать от 10 до 128 символов.", status_code=422)
+        return _form_page(request, "register", email=email, error="Пароль должен содержать от 10 до 128 символов", status_code=422)
     if password != form.get("password_confirm"):
-        return _form_page(request, "register", email=email, error="Пароли не совпадают.", status_code=422)
+        return _form_page(request, "register", email=email, error="Пароли не совпадают", status_code=422)
     with Session(engine) as db:
         user = User(email=email, password_hash=password_hasher.hash(password), role="user")
         db.add(user)
@@ -209,7 +219,7 @@ def register(request: Request, form: Annotated[dict, Depends(read_form)]):
         except IntegrityError:
             db.rollback()
             if db.scalar(select(User.id).where(User.email == email)) is not None:
-                return _form_page(request, "register", email=email, error="Аккаунт с таким email уже существует.", status_code=409)
+                return _form_page(request, "register", email=email, error="Аккаунт с таким email уже существует", status_code=409)
             raise
     return _signed_in(token)
 
@@ -230,15 +240,12 @@ def login(request: Request, form: Annotated[dict, Depends(read_form)]):
     except EmailNotValidError:
         email = None
     with Session(engine) as db:
-        user = db.scalar(select(User).where(User.email == email)) if email else None
-        valid = False
-        if 0 < len(password) <= 128:
-            try:
-                valid = password_hasher.verify(user.password_hash if user else DUMMY_HASH, password)
-            except (VerificationError, InvalidHashError):
-                pass
+        # Serialize login with password changes so an old password cannot
+        # create a fresh session after the password change commits.
+        user = db.scalar(select(User).where(User.email == email).with_for_update()) if email else None
+        valid = _verify_password(user.password_hash if user else DUMMY_HASH, password)
         if not user or not valid:
-            return _form_page(request, "login", email=raw_email, error="Неверный email или пароль.", status_code=401)
+            return _form_page(request, "login", email=raw_email, error="Неверный email или пароль", status_code=401)
         if password_hasher.check_needs_rehash(user.password_hash):
             user.password_hash = password_hasher.hash(password)
         token = _new_session(db, user.id)
@@ -258,9 +265,47 @@ def logout(request: Request, form: Annotated[dict, Depends(read_form)], user: An
     return response
 
 
-@router.get("/account", response_class=HTMLResponse)
-def account_page(request: Request):
+def _settings_page(request: Request, *, error: str = "", saved: bool = False, status_code: int = 200):
+    return templates.TemplateResponse(
+        request=request, name="settings.html",
+        context={"error": error, "saved": saved},
+        status_code=status_code, headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request, saved: bool = False):
     if not get_current_user(request):
         return _redirect("/login")
-    return templates.TemplateResponse(request=request, name="account.html", context={}, headers={"Cache-Control": "no-store"})
+    return _settings_page(request, saved=saved)
 
+
+@router.post("/settings/password", response_class=HTMLResponse)
+def change_password(
+    request: Request,
+    user: Annotated[User, Depends(require_user)],
+    form: Annotated[dict, Depends(read_form)],
+):
+    verify_csrf(request, form.get("csrf_token", ""), authenticated=True)
+    current = form.get("current_password", "")
+    new = form.get("new_password", "")
+    if not 10 <= len(new) <= 128:
+        return _settings_page(request, error="Пароль должен содержать от 10 до 128 символов", status_code=422)
+    if new != form.get("password_confirm"):
+        return _settings_page(request, error="Пароли не совпадают", status_code=422)
+
+    with Session(engine) as db:
+        account = db.scalar(select(User).where(User.id == user.id).with_for_update())
+        if account is None:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        if not _verify_password(account.password_hash, current):
+            return _settings_page(request, error="Неверный текущий пароль", status_code=422)
+        if current == new:
+            return _settings_page(request, error="Новый пароль должен отличаться от текущего", status_code=422)
+
+        account.password_hash = password_hasher.hash(new)
+        db.execute(delete(UserSession).where(UserSession.user_id == account.id))
+        token = _new_session(db, account.id, cleanup_expired=False)
+        db.commit()
+
+    return _signed_in(token, "/settings?saved=true")
