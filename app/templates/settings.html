@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Настройки — JobJab{% endblock %}
+{% block content %}
+<section class="settings-page">
+  <h1>Аккаунт</h1>
+  {% include 'account_nav.html' %}
+  <section class="panel settings-content">
+    <h2>Смена пароля</h2>
+    {% if saved %}<p role="status" class="text-success">Пароль изменён</p>{% endif %}
+    {% if error %}<p role="alert" class="field-error">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('change_password') }}" class="profile-form mb-0">
+      <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
+      <label class="field">Текущий пароль<input class="form-control" type="password" name="current_password" required maxlength="128" autocomplete="current-password"></label>
+      <label class="field">Новый пароль<input class="form-control" type="password" name="new_password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+      <p class="auth-hint">От 10 до 128 символов</p>
+      <label class="field">Повторите пароль<input class="form-control" type="password" name="password_confirm" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+      <button class="btn btn-primary" type="submit">Изменить пароль</button>
+    </form>
+  </section>
+</section>
+{% endblock %}

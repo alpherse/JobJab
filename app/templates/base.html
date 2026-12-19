@@ -1,60 +1,57 @@
+{% from 'icons.html' import icon -%}
 <!doctype html>
-<html lang="ru">
-
+<html lang="ru" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f2f5fa">
+  <meta name="description" content="Ищите IT-вакансии по регионам, сравнивайте условия и сохраняйте интересные предложения в JobJab.">
+  <meta property="og:title" content="JobJab — IT-вакансии">
+  <meta property="og:description" content="Поиск и сравнение вакансий в IT">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ url_for('static', path='/winter.webp') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ url_for('static', path='/mark.svg') }}">
   <title>{% block title %}JobJab — IT-вакансии{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='/catalog.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='/compare.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='/auth.css') }}">
-  <script defer src="{{ url_for('static', path='/compare.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='/jobjab.css') }}">
+  <script defer src="{{ url_for('static', path='/compare.js') }}?v=6"></script>
   {% if current_user %}
-  <meta name="favorites-csrf" content="{{ logout_csrf }}">{% endif %}
-  <link rel="stylesheet" href="{{ url_for('static', path='/favorites.css') }}">
-  <script defer src="{{ url_for('static', path='/favorites.js') }}"></script>
-  <link rel="stylesheet" href="{{ url_for('static', path='/profile.css') }}">
+  <meta name="favorites-csrf" content="{{ logout_csrf }}">
+  <script defer src="{{ url_for('static', path='/favorites.js') }}?v=5"></script>
+  {% endif %}
 </head>
-
-<body>
-  <div class="page-frame">
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="wordmark" href="{{ url_for('home') }}">Job<span>Jab</span><i>✳</i></a>
-        <nav aria-label="Основная навигация">
-          <a class="header-link" href="{{ url_for('home') }}#about">О проекте</a>
-          <a class="header-link" href="{{ url_for('vacancy_catalog') }}">Вакансии</a>
-          <a class="header-link compare-nav" href="{{ url_for('vacancy_comparison') }}" {% if
-            request.url.path=='/compare' %} aria-current="page" {% endif %}>Сравнение <span class="compare-count"
-              data-compare-count hidden>0</span></a>
-          <a class="header-link" href="{{ url_for('home') }}#sources">Источники</a>
-        </nav>
-        <div class="auth-nav">
-          {% if current_user %}
-          <a class="header-link" href="{{ url_for('favorites_page') }}">Избранное</a>
-          <a class="header-link" href="{{ url_for('recommendations_page') }}">Рекомендации</a>
-          <a class="header-link" href="{{ url_for('account_page') }}">Аккаунт</a>
-          {% if current_user.role == 'admin' %}<a class="header-link" href="{{ url_for('admin_page') }}">Админ</a>{%
-          endif %}
-          <form method="post" action="{{ url_for('logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
-            <button type="submit" class="auth-nav-button">Выйти</button>
-          </form>
-          {% else %}
-          <a class="header-link" href="{{ url_for('login_page') }}">Войти</a>
-          <a class="header-cta" href="{{ url_for('register_page') }}">Регистрация</a>
-          {% endif %}
-        </div>
+{% set path = request.url.path %}
+<body{% if path == '/catalog' %} class="catalog-body"{% endif %}>
+  <header class="masthead">
+    <div class="shell topbar-inner">
+      <a class="visually-hidden-focusable skip-link" href="{{ '#query' if path == '/catalog' else '#content' }}">Перейти к содержимому</a>
+      <a class="brand" href="{{ url_for('vacancy_catalog') }}"><img src="{{ url_for('static', path='/mark.svg') }}" width="42" height="40" alt="">JobJab</a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="{{ url_for('vacancy_catalog') }}"{% if path in ['/', '/catalog'] or path.startswith('/vacancies/') %} aria-current="page"{% endif %}>{{ icon('jobs') }}Вакансии</a>
+        <a href="{{ url_for('vacancy_comparison') }}"{% if path == '/compare' %} aria-current="page"{% endif %}>{{ icon('compare') }}Сравнение <span class="compare-count" data-compare-count hidden>0</span></a>
+        {% if current_user %}
+        <a href="{{ url_for('favorites_page') }}"{% if path == '/favorites' %} aria-current="page"{% endif %}>{{ icon('heart') }}Избранное</a>
+        <a href="{{ url_for('recommendations_page') }}"{% if path == '/recommendations' %} aria-current="page"{% endif %}>{{ icon('star') }}Рекомендации</a>
+        {% endif %}
+      </nav>
+      <div class="user-nav">
+        {% if current_user %}
+        <a href="{{ url_for('account_page') }}"{% if path in ['/account', '/profile'] or path.startswith('/settings') or path.startswith('/admin') %} aria-current="page"{% endif %}>{{ icon('user') }}Аккаунт</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
+          <button type="submit" class="logout-link">Выйти</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('login_page') }}"{% if path == '/login' %} aria-current="page"{% endif %}>{{ icon('user') }}Войти</a>
+        {% endif %}
       </div>
-    </header>
-    <main>{% block content %}{% endblock %}<p class="favorites-status" data-favorites-status role="status"
-        aria-live="polite"></p>
-    </main>
-    <footer class="site-footer"><a class="footer-logo" href="{{ url_for('home') }}">JobJab<span>✳</span></a>
-      <p>Все возможности IT. В одном поиске.</p><span>© JobJab 2026</span>
-    </footer>
-  </div>
+    </div>
+    {% block hero %}{% endblock %}
+  </header>
+  <main id="content" class="shell main-content">{% block content %}{% endblock %}</main>
+  <p class="feedback" data-favorites-status role="status" aria-live="polite"></p>
   <div class="compare-toast" data-compare-toast role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
-
 </html>

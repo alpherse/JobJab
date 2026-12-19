@@ -37,6 +37,29 @@ def main() -> None:
     assert "Python-разработчик" in detail, "Vacancy title is missing"
     assert 'href="https://board-a.example/vacancies/100"' in detail, "Original link is missing"
 
+    # These three demo vacancies have distinct publication dates.
+    for sort, titles in [
+        ("newest", ["Go-разработчик", "Frontend-разработчик", "Python-разработчик"]),
+        ("oldest", ["Python-разработчик", "Frontend-разработчик", "Go-разработчик"]),
+        ("title", ["Frontend-разработчик", "Go-разработчик", "Python-разработчик"]),
+    ]:
+        results = get(f"/catalog?sort={sort}&published_from=2026-12-01")
+        positions = [results.index(title) for title in titles]
+        assert positions == sorted(positions), f"Incorrect order for {sort}"
+
+    filters = dict(region="Красноярск", schedule="5/2", hours_per_day=8,
+                   experience_level="middle", work_format="remote", salary_min=180000,
+                   salary_max=190000, employment_type="Полная занятость",
+                   specialization="Backend", education="Высшее", exclude="Kafka, продажи")
+    filtered = get("/catalog?" + urlencode(filters))
+    assert "Python-разработчик" in filtered and "Go-разработчик" not in filtered
+    for key, value in [("schedule", "Сменный график"), ("hours_per_day", 4),
+                       ("salary_min", 210001), ("education", "Не требуется"),
+                       ("specialization", "Frontend"), ("employment_type", "Частичная занятость"),
+                       ("exclude", "Kafka, postgresql")]:
+        query = urlencode({**filters, key: value, "salary_max": 300000})
+        assert "Вакансии не найдены" in get("/catalog?" + query), key
+
     auth_smoke_test()
     favorites_smoke_test()
     personalization_smoke_test()

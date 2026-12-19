@@ -30,6 +30,16 @@ EXPERIENCE_LEVELS = {
     "senior": "Senior",
     "lead": "Lead",
 }
+FILTER_COLUMNS = {
+    "region": Vacancy.region,
+    "schedule": Vacancy.schedule,
+    "hours_per_day": Vacancy.hours_per_day,
+    "experience_level": Vacancy.experience_level,
+    "work_format": Vacancy.work_format,
+    "employment_type": Vacancy.employment_type,
+    "specialization": Vacancy.specialization,
+    "education": Vacancy.education,
+}
 VACANCY_STATUSES = {
     "active": "Открыта",
     "closed": "Закрыта",
@@ -93,18 +103,50 @@ def vacancy_catalog(
     q: Annotated[str, Query(max_length=150)] = "",
     region: Annotated[str, Query(max_length=150)] = "",
     work_format: Annotated[str, Query(max_length=32)] = "",
+    schedule: Annotated[str, Query(max_length=255)] = "",
+    hours_per_day: Annotated[int | None, Query(ge=1, le=24)] = None,
+    experience_level: Annotated[str, Query(max_length=32)] = "",
+    salary_min: Annotated[int | None, Query(ge=0, le=999999999999)] = None,
+    salary_max: Annotated[int | None, Query(ge=0, le=999999999999)] = None,
+    employment_type: Annotated[str, Query(max_length=255)] = "",
+    specialization: Annotated[str, Query(max_length=255)] = "",
+    exclude: Annotated[str, Query(max_length=300)] = "",
+    education: Annotated[str, Query(max_length=255)] = "",
     published_from: Annotated[str, Query(max_length=10)] = "",
     page: Annotated[int, Query(ge=1)] = 1,
+    sort: str = "newest",
 ) -> HTMLResponse:
     q, region, work_format = q.strip(), region.strip(), work_format.strip()
     visible = Vacancy.status != "closed"
     filters = [visible]
     if q:
         filters.append(Vacancy.title.icontains(q, autoescape=True))
-    if region:
-        filters.append(Vacancy.region == region)
-    if work_format:
-        filters.append(Vacancy.work_format == work_format)
+    selected = {
+        "region": region, "schedule": schedule, "hours_per_day": hours_per_day,
+        "experience_level": experience_level, "work_format": work_format,
+        "employment_type": employment_type, "specialization": specialization,
+        "education": education,
+    }
+    for key, value in selected.items():
+        if value:
+            filters.append(FILTER_COLUMNS[key] == value)
+
+    # Include advertised RUB ranges that overlap the requested range.
+    if salary_min is not None or salary_max is not None:
+        filters.append(Vacancy.salary_currency == "RUB")
+    if salary_min is not None:
+        filters.append(func.coalesce(Vacancy.salary_max, Vacancy.salary_min) >= salary_min)
+    if salary_max is not None:
+        filters.append(func.coalesce(Vacancy.salary_min, Vacancy.salary_max) <= salary_max)
+    for term in {word.strip() for word in exclude.split(",") if word.strip()}:
+        filters.append(~Vacancy.title.icontains(term, autoescape=True))
+        filters.append(~func.coalesce(Vacancy.description, "").icontains(term, autoescape=True))
+
+    selected.update(salary_min=salary_min, salary_max=salary_max, exclude=exclude.strip())
+    extra_filters = {
+        key: value for key, value in selected.items()
+        if key not in ("region", "work_format") and value not in (None, "")
+    }
     date_error = False
     if published_from:
         try:
@@ -119,25 +161,30 @@ def vacancy_catalog(
         total = session.scalar(select(func.count()).select_from(Vacancy).where(*filters)) or 0
         last_page = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
         page = min(page, last_page)
+        ordering = {
+            "newest": Vacancy.published_at.desc().nulls_last(),
+            "oldest": Vacancy.published_at.asc().nulls_last(),
+            "title": func.lower(Vacancy.title),
+        }
         rows = session.execute(
             _vacancy_rows()
             .where(*filters)
-            .order_by(Vacancy.published_at.desc().nulls_last(), Vacancy.id.desc())
+            .order_by(ordering.get(sort, ordering["newest"]), Vacancy.id.desc())
             .offset((page - 1) * PAGE_SIZE)
             .limit(PAGE_SIZE)
         ).all()
-        regions = session.scalars(
-            select(Vacancy.region)
-            .where(visible, Vacancy.region.is_not(None), Vacancy.region != "")
-            .distinct()
-            .order_by(Vacancy.region)
-        ).all()
-        formats = session.scalars(
-            select(Vacancy.work_format)
-            .where(visible, Vacancy.work_format.is_not(None), Vacancy.work_format != "")
-            .distinct()
-            .order_by(Vacancy.work_format)
-        ).all()
+        # Collect options from all open vacancies, independent of the current search.
+        values = session.execute(select(*(
+            func.array_agg(column.distinct()).label(key)
+            for key, column in FILTER_COLUMNS.items()
+        )).where(visible)).mappings().one()
+        options = {
+            key: sorted(value for value in items or [] if value)
+            for key, items in values.items()
+        }
+        for key in FILTER_COLUMNS:
+            if selected[key] and selected[key] not in options[key]:
+                options[key].append(selected[key])
 
     return templates.TemplateResponse(
         request=request,
@@ -146,9 +193,11 @@ def vacancy_catalog(
             "rows": rows,
             "total": total,
             "page": page,
+            "sort": sort,
             "last_page": last_page,
-            "regions": regions,
-            "formats": formats,
+            "options": options,
+            "selected": selected,
+            "extra_filters": extra_filters,
             "q": q,
             "region": region,
             "work_format": work_format,

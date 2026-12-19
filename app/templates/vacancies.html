@@ -1,119 +1,146 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% set filtered = q or region or work_format or published_from or extra_filters %}
+{% macro choice(key, title, empty, names={}) %}
+<label class="field">{{ title }}
+  <select name="{{ key }}" class="form-select">
+    <option value="">{{ empty }}</option>
+    {% for value in options[key] %}
+    <option value="{{ value }}"{% if selected[key] == value %} selected{% endif %}>{{ names.get(value, value) }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+{% block hero %}
+  <script defer src="{{ url_for('static', path='/catalog.js') }}"></script>
+  <form id="vacancy-search" action="{{ url_for('vacancy_catalog') }}" method="get" role="search" aria-label="Поиск вакансий">
+    {% for key, value in extra_filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    {% if not rows %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <div class="catalog-hero" data-enter>
+      <h1>Найди работу в IT</h1>
+      <div class="search-line">
+        {{ icon('search', 24) }}
+        <div class="query-field">
+          <input id="query" type="search" name="q" value="{{ q }}" placeholder=" " maxlength="150">
+          <label for="query">Название вакансии</label>
+        </div>
+        <button class="btn" type="submit">Найти</button>
+      </div>
+      <div class="filter-line">
+        <label class="filter-control{% if region %} selected{% endif %}">
+          {{ icon('pin', 18) }}
+          <select name="region" aria-label="Регион">
+            <option value="">Все регионы</option>
+            {% for option in options.region %}<option{% if option == region %} selected{% endif %}>{{ option }}</option>{% endfor %}
+          </select>
+          {{ icon('down', 16) }}
+        </label>
+        <label class="filter-control{% if work_format %} selected{% endif %}">
+          {{ icon('laptop', 18) }}
+          <select name="work_format" aria-label="Формат работы">
+            <option value="">Формат работы</option>
+            {% for option in options.work_format %}
+            <option value="{{ option }}"{% if option == work_format %} selected{% endif %}>{{ work_formats.get(option, 'В офисе' if option == 'office' else option) }}</option>
+            {% endfor %}
+          </select>
+          {{ icon('down', 16) }}
+        </label>
+        <button class="filter-control{% if published_from %} selected{% endif %}" type="button" popovertarget="publication-filter">
+          {{ icon('date', 18) }}
+          {% if published_from and not date_error %}С {{ published_from.split('-') | reverse | join('.') }}{% else %}<span>Дата<span class="date-detail"> публикации</span></span>{% endif %}
+          {{ icon('down', 16) }}
+        </button>
+        <button type="button" class="filter-control all-filters" aria-haspopup="dialog" aria-controls="catalog-filters" hidden>
+          {{ icon('filters', 18) }}Все фильтры
+        </button>
+        <div popover id="publication-filter" class="panel">
+          <label class="field">Дата публикации с
+            <input class="form-control" type="date" name="published_from" value="{{ published_from }}"{% if date_error %} aria-invalid="true" aria-describedby="date-error"{% endif %}>
+          </label>
+          <div class="d-flex gap-2 mt-3">
+            <button type="button" class="btn btn-outline-secondary" data-clear-date>Сбросить</button>
+            <button type="submit" class="btn btn-primary">Применить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+{% endblock %}
 {% block content %}
-<div class="catalog-page">
-  <div class="catalog-intro">
-    <p class="eyebrow">ВАШ СЛЕДУЮЩИЙ ШАГ В IT <span>✳</span></p>
-    <h1>Найдите <em>своё место.</em></h1>
-    <p>Возможности, которые стоит рассмотреть.</p>
-  </div>
-  <div class="search-panel">
-    <form id="vacancy-search" action="{{ url_for('vacancy_catalog') }}" method="get" class="search-form" role="search"
-      aria-label="Поиск вакансий">
-      <label class="field search-field">
-        <span class="visually-hidden">Должность</span>
-        <input type="search" name="q" value="{{ q }}" placeholder="Например, Python-разработчик" maxlength="150">
-      </label>
-      <button class="button" type="submit">Найти</button>
-    </form>
-  </div>
-
-  <div class="catalog-layout">
-    <aside class="filters" aria-labelledby="filters-title">
-      <div class="filter-heading">
-        <h2 id="filters-title">Фильтры</h2>
-        {% if q or region or work_format or published_from %}
-        <a class="text-link" href="{{ url_for('vacancy_catalog') }}">Сбросить фильтры</a>
-        {% endif %}
-      </div>
-      <label class="field">
-        Регион
-        <select name="region" form="vacancy-search">
-          <option value="">Любой</option>
-          {% if region and region not in regions %}
-          <option value="{{ region }}" selected>{{ region }}</option>
-          {% endif %}
-          {% for option in regions %}
-          <option value="{{ option }}" {% if option==region %} selected{% endif %}>{{ option }}</option>
+<dialog id="catalog-filters" class="filter-drawer" aria-labelledby="filters-title">
+  <form method="get" action="{{ url_for('vacancy_catalog') }}">
+    <header class="drawer-header">
+      <h2 id="filters-title">Все фильтры</h2>
+      <button type="button" class="drawer-close" aria-label="Закрыть фильтры" autofocus>{{ icon('close', 24) }}</button>
+    </header>
+    <div class="drawer-fields">
+      {{ choice('region', 'Регион', 'Все регионы') }}
+      {{ choice('schedule', 'График работы', 'Любой график') }}
+      {{ choice('hours_per_day', 'Рабочие часы в день', 'Любая продолжительность') }}
+      {{ choice('experience_level', 'Опыт работы', 'Любой уровень', experience_levels) }}
+      {{ choice('work_format', 'Формат работы', 'Любой формат', dict(work_formats, office='В офисе')) }}
+      <fieldset class="income">
+        <legend>Уровень дохода, ₽</legend>
+        <div class="d-flex gap-2">
+          {% for key, title in [('salary_min', 'От'), ('salary_max', 'До')] %}
+          <input type="number" class="form-control" name="{{ key }}" aria-label="Доход {{ title | lower }}, ₽" placeholder="{{ title }}" min="0" max="999999999999" inputmode="numeric" value="{{ extra_filters.get(key, '') }}">
           {% endfor %}
+        </div>
+      </fieldset>
+      {{ choice('employment_type', 'Тип занятости', 'Любой тип') }}
+      {{ choice('specialization', 'Специализации', 'Все специализации') }}
+      <label class="field">Слова-исключения
+        <input class="form-control" name="exclude" maxlength="300" value="{{ selected.exclude }}" placeholder="Через запятую, например продажи, 1С">
+      </label>
+      {{ choice('education', 'Образование', 'Любое образование') }}
+    </div>
+    <footer class="drawer-actions">
+      <button type="button" class="btn btn-outline-secondary" data-clear-filters>Сбросить</button>
+      <button type="submit" class="btn btn-primary">Применить</button>
+    </footer>
+  </form>
+</dialog>
+<section class="catalog">
+  {% if date_error %}<p id="date-error" class="field-error" role="alert">Укажите дату в формате ГГГГ-ММ-ДД</p>{% endif %}
+  <div class="catalog-tools">
+    <div class="catalog-heading">
+      <h2>Вакансии</h2>
+      <span class="result-total"><span class="visually-hidden">Найдено вакансий </span>{{ total }}</span>
+    </div>
+    {% if filtered %}<a class="reset-link" href="{{ url_for('vacancy_catalog') }}">{{ icon('close', 16) }}Сбросить</a>{% endif %}
+    {% if rows %}
+    <div class="result-options">
+      <label class="sort-control">
+        {{ icon('sort', 18) }}
+        <select form="vacancy-search" name="sort" aria-label="Сортировка вакансий">
+          <option value="newest">Сначала новые</option>
+          <option value="oldest"{% if sort == 'oldest' %} selected{% endif %}>Сначала старые</option>
+          <option value="title"{% if sort == 'title' %} selected{% endif %}>По названию</option>
         </select>
+        {{ icon('down', 16) }}
       </label>
-      <label class="field">
-        Формат работы
-        <select name="work_format" form="vacancy-search">
-          <option value="">Любой</option>
-          {% if work_format and work_format not in formats %}
-          <option value="{{ work_format }}" selected>{{ work_formats.get(work_format, work_format) }}</option>
-          {% endif %}
-          {% for option in formats %}
-          <option value="{{ option }}" {% if option==work_format %} selected{% endif %}>{{ work_formats.get(option,
-            option) }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label class="field">
-        Дата публикации с
-        <input type="date" name="published_from" form="vacancy-search" value="{{ published_from }}" {% if date_error %}
-          aria-invalid="true" aria-describedby="date-error" {% endif %}>
-      </label>
-      {% if date_error %}
-      <p id="date-error" class="field-error" role="alert">Укажи дату в формате ГГГГ-ММ-ДД.</p>
-      {% endif %}
-      <button class="button button-outline" form="vacancy-search" type="submit">Применить фильтры</button>
-    </aside>
-
-    <section class="results" aria-labelledby="results-title">
-      <div class="section-heading">
-        <h2 id="results-title">Найдено <span>{{ total }}</span></h2>
+      <div class="view-switch" role="group" aria-label="Вид каталога" hidden>
+        <button type="button" data-view="list" aria-label="Список" aria-pressed="true">{{ icon('list') }}</button>
+        <button type="button" data-view="grid" aria-label="Плитка" aria-pressed="false">{{ icon('grid') }}</button>
       </div>
-      {% if rows %}
-      <ul class="vacancy-list">
-        {% for vacancy, source_name, company_name in rows %}
-        <li class="vacancy-card">
-          <article>
-            <div class="card-main">
-              <h3><a href="{{ url_for('vacancy_detail', vacancy_id=vacancy.id).replace(query=request.url.query) }}">{{
-                  vacancy.title }}</a></h3>
-              <p>{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
-              {% if vacancy.region or vacancy.work_format %}
-              <div class="card-meta">
-                {% if vacancy.region %}<span>{{ vacancy.region }}</span>{% endif %}
-                {% if vacancy.work_format %}
-                <span>{{ work_formats.get(vacancy.work_format, vacancy.work_format) }}</span>
-                {% endif %}
-              </div>
-              {% endif %}
-            </div>
-            <div class="card-side">
-              {% if vacancy.salary_min is not none or vacancy.salary_max is not none %}
-              <p class="card-salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) }}</p>
-              {% endif %}
-              <span>{{ source_name }}</span>
-              {% if vacancy.published_at %}
-              <time datetime="{{ vacancy.published_at.isoformat() }}">{{ vacancy.published_at | published_date }}</time>
-              {% endif %}
-              {% include 'favorite_button.html' %}
-              <button class="button button-outline compare-toggle" type="button" data-compare-id="{{ vacancy.id }}"
-                aria-pressed="false" hidden>Сравнить</button>
-            </div>
-          </article>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      <p class="empty-state">По этим условиям вакансий нет.</p>
-      {% endif %}
-      {% if last_page > 1 %}
-      <nav class="pagination" aria-label="Страницы каталога">
-        {% if page > 1 %}
-        <a class="text-link" rel="prev" href="{{ request.url.include_query_params(page=page - 1) }}">← Назад</a>
-        {% endif %}
-        <span>Страница {{ page }} из {{ last_page }}</span>
-        {% if page < last_page %} <a class="text-link" rel="next"
-          href="{{ request.url.include_query_params(page=page + 1) }}">Далее →</a>
-          {% endif %}
-      </nav>
-      {% endif %}
-    </section>
+    </div>
+    {% endif %}
   </div>
-</div>
+  {% if rows %}
+  <ul class="vacancy-list">
+    {% for vacancy, source_name, company_name in rows %}
+    {% set detail_url = url_for('vacancy_detail', vacancy_id=vacancy.id).replace(query=request.url.query) %}
+    {% set company = company_name %}
+    {% set listing_source = source_name %}
+    {% set allow_compare = true %}
+    <li class="vacancy-card">{% include 'listing.html' %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="panel empty-state">
+    <h3>Вакансии не найдены</h3>
+    {% if filtered %}Попробуйте другое название или <a href="{{ url_for('vacancy_catalog') }}">сбросьте фильтры</a>.{% endif %}
+  </div>
+  {% endif %}
+  {% include 'pagination.html' %}
+</section>
 {% endblock %}

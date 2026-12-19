@@ -15,11 +15,11 @@ def main() -> None:
     email = f"ci-{secrets.token_hex(8)}@example.com"
     password = secrets.token_urlsafe(24)
 
-    def request(path, fields=None, expected=200):
+    def request(path, fields=None, expected=200, client=browser):
         data = urlencode(fields).encode() if fields is not None else None
         req = Request(BASE_URL + path, data=data)
         try:
-            with browser.open(req, timeout=15) as response:
+            with client.open(req, timeout=15) as response:
                 code, url, body = response.status, response.url, response.read().decode()
         except HTTPError as error:
             code, url, body = error.code, error.url, error.read().decode()
@@ -33,6 +33,9 @@ def main() -> None:
 
     url, _ = request("/account")
     assert url.endswith("/login")
+    url, _ = request("/settings")
+    assert url.endswith("/login")
+    request("/settings/password", {}, expected=401)
     request("/admin", expected=401)
     _, page = request("/register")
     fields = {"email": email, "password": password, "password_confirm": password, "role": "admin"}
@@ -50,6 +53,35 @@ def main() -> None:
     _, page = request("/login")
     request("/login", {"email": email, "password": "wrong", "csrf_token": csrf(page)}, expected=401)
     url, page = request("/login", {"email": email.upper(), "password": password, "csrf_token": csrf(page)})
+    assert url.endswith("/account") and email in page
+
+    # A second logged-in browser must lose its session on password change.
+    other = build_opener(HTTPCookieProcessor(CookieJar()))
+    _, other_page = request("/login", client=other)
+    url, other_page = request("/login", {"email": email, "password": password, "csrf_token": csrf(other_page)}, client=other)
+    assert url.endswith("/account")
+    _, page = request("/settings")
+    assert 'name="current_password"' in page and 'name="new_password"' in page
+    old_csrf = csrf(page)
+    new_password = secrets.token_urlsafe(24)
+    change = {"current_password": password, "new_password": new_password, "password_confirm": new_password, "csrf_token": old_csrf}
+    path = "/settings/password"
+    request(path, {**change, "csrf_token": csrf(other_page)}, expected=403)
+    request(path, {**change, "current_password": "wrong"}, expected=422)
+    request(path, {**change, "password_confirm": "different"}, expected=422)
+    request(path, {**change, "new_password": "short", "password_confirm": "short"}, expected=422)
+    request(path, {**change, "new_password": password, "password_confirm": password}, expected=422)
+    assert request("/account", client=other)[0].endswith("/account")
+    url, page = request(path, change)
+    assert url.endswith("/settings?saved=true") and "Пароль изменён" in page
+    assert password not in page and new_password not in page
+    assert csrf(page) != old_csrf
+    assert request("/account", client=other)[0].endswith("/login")
+    request("/logout", {"csrf_token": old_csrf}, expected=403)
+    request("/logout", {"csrf_token": csrf(page)})
+    _, page = request("/login")
+    request("/login", {"email": email, "password": password, "csrf_token": csrf(page)}, expected=401)
+    url, page = request("/login", {"email": email, "password": new_password, "csrf_token": csrf(page)})
     assert url.endswith("/account") and email in page
     request("/logout", {"csrf_token": csrf(page)})
     _, page = request("/register")
