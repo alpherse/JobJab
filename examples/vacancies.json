@@ -8,69 +8,478 @@
       },
       "vacancies": [
         {
-          "external_id": "100",
+          "external_id": "5000",
           "title": "Python-разработчик",
-          "schedule": "5/2",
-          "hours_per_day": 8,
-          "employment_type": "Полная занятость",
-          "specialization": "Backend",
-          "education": "Высшее",
-          "original_url": "https://board-a.example/vacancies/100",
+          "original_url": "https://board-a.example/vacancies/5000",
           "employer": {
-            "external_id": "42",
-            "name": "Орбита",
-            "confirmed_website": "https://orbita.example"
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
           },
-          "description": "Разработка API и работа с PostgreSQL.",
+          "description": "Разработка REST API на FastAPI, PostgreSQL и Redis.",
           "region": "Красноярск",
           "work_format": "remote",
           "experience_level": "middle",
           "salary_min": 150000,
-          "salary_max": 210000,
+          "salary_max": 230000,
           "salary_currency": "RUB",
-          "published_at": "2026-12-01T10:00:00+07:00",
+          "published_at": "2026-12-18T10:15:00+07:00",
           "status": "active"
         },
         {
-          "external_id": "101",
-          "title": "Инженер DevOps",
-          "schedule": "Сменный график",
-          "hours_per_day": 12,
-          "employment_type": "Полная занятость",
-          "specialization": "DevOps",
-          "education": "Среднее профессиональное",
-          "original_url": "https://board-a.example/vacancies/101",
+          "external_id": "5002",
+          "title": "Python Backend Developer",
+          "original_url": "https://board-a.example/vacancies/5002",
           "employer": {
-            "external_id": "85",
-            "name": "Орбита",
-            "confirmed_website": "https://orbita-systems.example"
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
           },
-          "region": "Новосибирск",
-          "work_format": "hybrid",
+          "description": "Разработка асинхронных сервисов на Python, FastAPI и Kafka.",
+          "region": "Санкт-Петербург",
+          "work_format": "office",
+          "experience_level": "senior",
+          "salary_min": 250000,
+          "salary_max": 350000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-04T12:15:00+03:00",
           "status": "active"
         },
         {
-          "external_id": "102",
+          "external_id": "5004",
           "title": "Frontend-разработчик",
-          "schedule": "Гибкий график",
-          "hours_per_day": 4,
-          "employment_type": "Частичная занятость",
-          "specialization": "Frontend",
-          "education": "Не требуется",
-          "original_url": "https://board-a.example/vacancies/102",
+          "original_url": "https://board-a.example/vacancies/5004",
           "employer": {
-            "external_id": "90",
-            "name": "Вектор",
-            "confirmed_website": "https://vector.example"
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
           },
-          "description": "Разработка пользовательских интерфейсов на React и TypeScript.",
-          "region": "Москва",
+          "description": "Верстка страниц на HTML, CSS и JavaScript, работа с Bootstrap.",
+          "region": "Норильск",
           "work_format": "office",
           "experience_level": "junior",
-          "salary_min": 80000,
+          "salary_min": 65000,
+          "salary_max": 100000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-20T14:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5006",
+          "title": "Go-разработчик",
+          "original_url": "https://board-a.example/vacancies/5006",
+          "employer": {
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
+          },
+          "description": "Разработка микросервисов на Go, gRPC и PostgreSQL.",
+          "region": "Казань",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 180000,
+          "salary_max": 260000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-05T16:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5008",
+          "title": "Инженер DevOps",
+          "original_url": "https://board-a.example/vacancies/5008",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Настройка CI/CD в GitLab, Docker, Linux и мониторинга Prometheus.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "junior",
+          "salary_min": 95000,
+          "salary_max": 145000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-21T11:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5010",
+          "title": "Инженер DevOps",
+          "original_url": "https://board-a.example/vacancies/5010",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Проектирование инфраструктуры, Kubernetes, Helm и GitOps.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "senior",
+          "salary_min": 270000,
+          "salary_max": 380000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-06T13:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5012",
+          "title": "Системный администратор",
+          "original_url": "https://board-a.example/vacancies/5012",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Администрирование Linux, сетей, резервного копирования и виртуализации.",
+          "region": "Санкт-Петербург",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": null,
+          "salary_max": null,
+          "salary_currency": null,
+          "published_at": "2026-11-22T15:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5014",
+          "title": "QA Automation Engineer",
+          "original_url": "https://board-a.example/vacancies/5014",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Автоматизация тестирования на Python, pytest и Playwright.",
+          "region": "Норильск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": null,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-07T10:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5016",
+          "title": "Java-разработчик",
+          "original_url": "https://board-a.example/vacancies/5016",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Разработка сервисов на Java, Spring Boot и PostgreSQL.",
+          "region": "Казань",
+          "work_format": "office",
+          "experience_level": "middle",
+          "salary_min": 170000,
+          "salary_max": 250000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-23T12:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5018",
+          "title": "Kotlin-разработчик",
+          "original_url": "https://board-a.example/vacancies/5018",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Разработка Android-приложения на Kotlin и Jetpack Compose.",
+          "region": "Москва",
+          "work_format": "office",
+          "experience_level": "middle",
+          "salary_min": 160000,
+          "salary_max": 240000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-08T14:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5020",
+          "title": "iOS-разработчик",
+          "original_url": "https://board-a.example/vacancies/5020",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Разработка мобильного приложения на Swift и SwiftUI.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": null,
+          "salary_max": 250000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-24T16:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5022",
+          "title": "C++-разработчик",
+          "original_url": "https://board-a.example/vacancies/5022",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Разработка многопоточных приложений на C++ и Qt.",
+          "region": "Санкт-Петербург",
+          "work_format": "hybrid",
+          "experience_level": "senior",
+          "salary_min": 220000,
+          "salary_max": 330000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-09T11:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5024",
+          "title": "Fullstack-разработчик",
+          "original_url": "https://board-a.example/vacancies/5024",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Разработка веб-сервиса на React, Node.js и PostgreSQL.",
+          "region": "Норильск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 160000,
+          "salary_max": 240000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-25T13:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5026",
+          "title": "Аналитик данных",
+          "original_url": "https://board-a.example/vacancies/5026",
+          "employer": {
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
+          },
+          "description": "Подготовка отчетов, SQL, Python, pandas и визуализация данных.",
+          "region": "Казань",
+          "work_format": "hybrid",
+          "experience_level": "junior",
+          "salary_min": 75000,
           "salary_max": 120000,
           "salary_currency": "RUB",
-          "published_at": "2026-12-05T12:00:00+03:00",
+          "published_at": "2026-12-10T15:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5028",
+          "title": "Data Engineer",
+          "original_url": "https://board-a.example/vacancies/5028",
+          "employer": {
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
+          },
+          "description": "Построение ETL-процессов на Airflow, Python и ClickHouse.",
+          "region": "Москва",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 180000,
+          "salary_max": 270000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-26T10:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5030",
+          "title": "ML Engineer",
+          "original_url": "https://board-a.example/vacancies/5030",
+          "employer": {
+            "external_id": "703",
+            "name": "Точка данных",
+            "confirmed_website": "https://data-point.example"
+          },
+          "description": "Развертывание моделей, Python, Docker, MLflow и мониторинг качества.",
+          "region": "Красноярск",
+          "work_format": "office",
+          "experience_level": "senior",
+          "salary_min": 250000,
+          "salary_max": 370000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-11T12:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5032",
+          "title": "Бизнес-аналитик",
+          "original_url": "https://board-a.example/vacancies/5032",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Моделирование бизнес-процессов, сбор требований и подготовка спецификаций.",
+          "region": "Санкт-Петербург",
+          "work_format": "office",
+          "experience_level": "junior",
+          "salary_min": 75000,
+          "salary_max": 125000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-27T14:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5034",
+          "title": "Разработчик баз данных",
+          "original_url": "https://board-a.example/vacancies/5034",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Проектирование схем PostgreSQL, SQL и оптимизация запросов.",
+          "region": "Норильск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": null,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-12T16:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5036",
+          "title": "Разработчик 1С",
+          "original_url": "https://board-a.example/vacancies/5036",
+          "employer": {
+            "external_id": "706",
+            "name": "Модуль 7",
+            "confirmed_website": "https://module-seven.example"
+          },
+          "description": "Интеграция 1С с внешними сервисами, обмен данными и отчеты СКД.",
+          "region": "Казань",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": 220000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-28T11:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5038",
+          "title": "Сетевой инженер",
+          "original_url": "https://board-a.example/vacancies/5038",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Настройка маршрутизации, VLAN, VPN и мониторинг сетевого оборудования.",
+          "region": "Москва",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 110000,
+          "salary_max": 175000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-13T13:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5040",
+          "title": "UX/UI-дизайнер",
+          "original_url": "https://board-a.example/vacancies/5040",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Проектирование интерфейсов в Figma, прототипирование и пользовательские исследования.",
+          "region": "Красноярск",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 105000,
+          "salary_max": 170000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-29T15:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5042",
+          "title": "Руководитель команды разработки",
+          "original_url": "https://board-a.example/vacancies/5042",
+          "employer": {
+            "external_id": "709",
+            "name": "Полюс Тех",
+            "confirmed_website": "https://polus-tech.example"
+          },
+          "description": "Планирование задач, ревью архитектуры и развитие команды backend.",
+          "region": "Санкт-Петербург",
+          "work_format": "remote",
+          "experience_level": "lead",
+          "salary_min": 300000,
+          "salary_max": 420000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-14T10:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5044",
+          "title": "Стажер Python-разработчик",
+          "original_url": "https://board-a.example/vacancies/5044",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Разработка учебных сервисов на Python, Git и SQL под руководством наставника.",
+          "region": "Норильск",
+          "work_format": "office",
+          "experience_level": "intern",
+          "salary_min": 35000,
+          "salary_max": 65000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-30T12:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5046",
+          "title": "Стажер QA",
+          "original_url": "https://board-a.example/vacancies/5046",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Подготовка тест-кейсов, проверка веб-интерфейсов и работа с баг-трекером.",
+          "region": "Казань",
+          "work_format": "office",
+          "experience_level": "intern",
+          "salary_min": 35000,
+          "salary_max": 60000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-15T14:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5048",
+          "title": "Python-разработчик",
+          "original_url": "https://board-a.example/vacancies/5048",
+          "employer": {
+            "external_id": "700",
+            "name": "Северный код",
+            "confirmed_website": "https://north-code.example"
+          },
+          "description": "Разработка сервисов обработки данных на Python, PostgreSQL и Docker.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 160000,
+          "salary_max": 240000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-01T16:15:00+07:00",
           "status": "active"
         }
       ]
@@ -83,45 +492,478 @@
       },
       "vacancies": [
         {
-          "external_id": "100",
-          "title": "Инженер по тестированию",
-          "schedule": "5/2",
-          "hours_per_day": 8,
-          "employment_type": "Полная занятость",
-          "specialization": "Тестирование",
-          "education": "Не требуется",
-          "original_url": "https://board-b.example/jobs/100",
+          "external_id": "5001",
+          "title": "Python-разработчик",
+          "original_url": "https://board-b.example/jobs/5001",
           "employer": {
-            "external_id": "74",
-            "name": "Орбита IT",
-            "confirmed_website": "https://www.orbita.example/about"
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
           },
-          "region": "Красноярск",
-          "work_format": "remote",
+          "description": "Поддержка Django-приложений, написание тестов pytest и SQL-запросов.",
+          "region": "Москва",
+          "work_format": "hybrid",
+          "experience_level": "junior",
+          "salary_min": 85000,
+          "salary_max": 130000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-11T11:15:00+03:00",
           "status": "active"
         },
         {
-          "external_id": "101",
-          "title": "Go-разработчик",
-          "schedule": "5/2",
-          "hours_per_day": 8,
-          "employment_type": "Полная занятость",
-          "specialization": "Backend",
-          "education": "Высшее",
-          "original_url": "https://board-b.example/jobs/101",
+          "external_id": "5003",
+          "title": "Frontend-разработчик",
+          "original_url": "https://board-b.example/jobs/5003",
           "employer": {
-            "external_id": "75",
-            "name": "Импульс",
-            "confirmed_website": "https://impulse.example"
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
           },
-          "description": "Разработка микросервисов на Go и работа с Kafka.",
+          "description": "Разработка интерфейсов на React, TypeScript и Vite.",
+          "region": "Новосибирск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": 210000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-27T13:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5005",
+          "title": "Frontend-разработчик Vue.js",
+          "original_url": "https://board-b.example/jobs/5005",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Разработка личного кабинета на Vue 3, Pinia и TypeScript.",
+          "region": "Екатеринбург",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 130000,
+          "salary_max": 200000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-12T15:15:00+05:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5007",
+          "title": "Go-разработчик",
+          "original_url": "https://board-b.example/jobs/5007",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Оптимизация высоконагруженных сервисов, Go, Kafka и Kubernetes.",
           "region": "Красноярск",
           "work_format": "remote",
           "experience_level": "senior",
-          "salary_min": 250000,
-          "salary_max": 350000,
+          "salary_min": 280000,
+          "salary_max": 390000,
           "salary_currency": "RUB",
-          "published_at": "2026-12-08T10:00:00+07:00",
+          "published_at": "2026-11-28T10:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5009",
+          "title": "Инженер DevOps",
+          "original_url": "https://board-b.example/jobs/5009",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Поддержка Kubernetes, Terraform, Ansible и Grafana.",
+          "region": "Красноярск",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 180000,
+          "salary_max": 260000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-13T12:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5011",
+          "title": "SRE-инженер",
+          "original_url": "https://board-b.example/jobs/5011",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Управление надежностью сервисов, Linux, Prometheus и автоматизация на Python.",
+          "region": "Москва",
+          "work_format": "office",
+          "experience_level": "senior",
+          "salary_min": 250000,
+          "salary_max": 360000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-29T14:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5013",
+          "title": "Инженер по тестированию",
+          "original_url": "https://board-b.example/jobs/5013",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Ручное тестирование веб-приложений, Postman и SQL.",
+          "region": "Новосибирск",
+          "work_format": "remote",
+          "experience_level": "junior",
+          "salary_min": 65000,
+          "salary_max": 105000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-14T16:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5015",
+          "title": "QA-инженер",
+          "original_url": "https://board-b.example/jobs/5015",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Тестирование мобильных приложений, REST API и анализ логов.",
+          "region": "Екатеринбург",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 115000,
+          "salary_max": 175000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-30T11:15:00+05:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5017",
+          "title": "Java-разработчик",
+          "original_url": "https://board-b.example/jobs/5017",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Поддержка платежных сервисов, Spring, Kafka и микросервисная архитектура.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "senior",
+          "salary_min": 270000,
+          "salary_max": 390000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-15T13:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5019",
+          "title": "Android-разработчик",
+          "original_url": "https://board-b.example/jobs/5019",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Разработка экранов приложения, Kotlin, Retrofit и Room.",
+          "region": "Новосибирск",
+          "work_format": "hybrid",
+          "experience_level": "junior",
+          "salary_min": 85000,
+          "salary_max": 135000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-01T15:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5021",
+          "title": "C#-разработчик",
+          "original_url": "https://board-b.example/jobs/5021",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Разработка корпоративных сервисов на .NET, ASP.NET Core и SQL Server.",
+          "region": "Москва",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 145000,
+          "salary_max": 220000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-16T10:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5023",
+          "title": "PHP-разработчик",
+          "original_url": "https://board-b.example/jobs/5023",
+          "employer": {
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
+          },
+          "description": "Поддержка интернет-магазина на Laravel, PHP и MySQL.",
+          "region": "Новосибирск",
+          "work_format": "office",
+          "experience_level": "middle",
+          "salary_min": null,
+          "salary_max": null,
+          "salary_currency": null,
+          "published_at": "2026-12-02T12:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5025",
+          "title": "Node.js-разработчик",
+          "original_url": "https://board-b.example/jobs/5025",
+          "employer": {
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
+          },
+          "description": "Разработка API на NestJS, TypeScript и Redis.",
+          "region": "Екатеринбург",
+          "work_format": "office",
+          "experience_level": "middle",
+          "salary_min": 150000,
+          "salary_max": 230000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-17T14:15:00+05:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5027",
+          "title": "Аналитик данных",
+          "original_url": "https://board-b.example/jobs/5027",
+          "employer": {
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
+          },
+          "description": "Анализ продуктовых метрик, A/B-тесты, SQL и Python.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 130000,
+          "salary_max": 200000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-03T16:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5029",
+          "title": "Data Scientist",
+          "original_url": "https://board-b.example/jobs/5029",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Обучение моделей машинного обучения на Python, scikit-learn и PyTorch.",
+          "region": "Новосибирск",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 170000,
+          "salary_max": 260000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-18T11:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5031",
+          "title": "Системный аналитик",
+          "original_url": "https://board-b.example/jobs/5031",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Описание требований, UML, BPMN, REST API и SQL.",
+          "region": "Москва",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": 210000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-04T13:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5033",
+          "title": "Администратор баз данных",
+          "original_url": "https://board-b.example/jobs/5033",
+          "employer": {
+            "external_id": "804",
+            "name": "Сибирские системы",
+            "confirmed_website": "https://siberian-systems.example"
+          },
+          "description": "Администрирование PostgreSQL, репликация, резервное копирование и оптимизация SQL.",
+          "region": "Новосибирск",
+          "work_format": "hybrid",
+          "experience_level": "middle",
+          "salary_min": 160000,
+          "salary_max": 240000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-20T15:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5035",
+          "title": "Разработчик 1С",
+          "original_url": "https://board-b.example/jobs/5035",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Разработка конфигураций 1С:Предприятие 8.3, управляемые формы и запросы.",
+          "region": "Екатеринбург",
+          "work_format": "remote",
+          "experience_level": "junior",
+          "salary_min": 75000,
+          "salary_max": 120000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-05T10:15:00+05:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5037",
+          "title": "Инженер информационной безопасности",
+          "original_url": "https://board-b.example/jobs/5037",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Анализ событий SIEM, аудит доступов и настройка средств защиты.",
+          "region": "Красноярск",
+          "work_format": "office",
+          "experience_level": "middle",
+          "salary_min": 140000,
+          "salary_max": 220000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-21T12:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5039",
+          "title": "Специалист технической поддержки",
+          "original_url": "https://board-b.example/jobs/5039",
+          "employer": {
+            "external_id": "807",
+            "name": "Кварц Диджитал",
+            "confirmed_website": "https://quartz-digital.example"
+          },
+          "description": "Диагностика ошибок, работа с заявками и базой знаний.",
+          "region": "Новосибирск",
+          "work_format": "office",
+          "experience_level": "junior",
+          "salary_min": null,
+          "salary_max": null,
+          "salary_currency": null,
+          "published_at": "2026-12-06T14:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5041",
+          "title": "Продуктовый аналитик",
+          "original_url": "https://board-b.example/jobs/5041",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Исследование воронок, SQL, продуктовые метрики и A/B-тестирование.",
+          "region": "Москва",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 145000,
+          "salary_max": 220000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-22T16:15:00+03:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5043",
+          "title": "Технический писатель",
+          "original_url": "https://board-b.example/jobs/5043",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Подготовка документации REST API, Markdown и руководств пользователя.",
+          "region": "Новосибирск",
+          "work_format": "hybrid",
+          "experience_level": "junior",
+          "salary_min": null,
+          "salary_max": 105000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-07T11:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5045",
+          "title": "Стажер DevOps",
+          "original_url": "https://board-b.example/jobs/5045",
+          "employer": {
+            "external_id": "810",
+            "name": "Атлас Клауд",
+            "confirmed_website": "https://atlas-cloud.example"
+          },
+          "description": "Работа с Linux, Docker, Git и учебными пайплайнами CI/CD.",
+          "region": "Екатеринбург",
+          "work_format": "remote",
+          "experience_level": "intern",
+          "salary_min": 40000,
+          "salary_max": 70000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-23T13:15:00+05:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5047",
+          "title": "Frontend-разработчик",
+          "original_url": "https://board-b.example/jobs/5047",
+          "employer": {
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
+          },
+          "description": "Разработка интерфейсов на React и TypeScript, поддержка дизайн-системы.",
+          "region": "Красноярск",
+          "work_format": "hybrid",
+          "experience_level": "senior",
+          "salary_min": 230000,
+          "salary_max": 340000,
+          "salary_currency": "RUB",
+          "published_at": "2026-12-08T15:15:00+07:00",
+          "status": "active"
+        },
+        {
+          "external_id": "5049",
+          "title": "Инженер DevOps",
+          "original_url": "https://board-b.example/jobs/5049",
+          "employer": {
+            "external_id": "801",
+            "name": "Контурика",
+            "confirmed_website": "https://konturika.example"
+          },
+          "description": "Автоматизация сборки и развертывания, Docker Compose, GitLab CI и Linux.",
+          "region": "Красноярск",
+          "work_format": "remote",
+          "experience_level": "middle",
+          "salary_min": 150000,
+          "salary_max": 230000,
+          "salary_currency": "RUB",
+          "published_at": "2026-11-24T10:15:00+07:00",
           "status": "active"
         }
       ]
