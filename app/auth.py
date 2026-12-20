@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.auth_models import User, UserSession
 from app.audit import record
 from app.db import engine
+from app.mail_domain import MailLookupUnavailable, accepts_mail
 from app.vacancies import templates
 
 router = APIRouter(include_in_schema=False)
@@ -205,11 +206,19 @@ def register(request: Request, form: Annotated[dict, Depends(read_form)]):
     try:
         email = _email(raw_email)
     except EmailNotValidError:
-        return _form_page(request, "register", email=raw_email, error="Введите корректный email", status_code=422)
+        return _form_page(request, "register", email=raw_email, error="Некорректный адрес почты", status_code=422)
     if not 10 <= len(password) <= 128:
         return _form_page(request, "register", email=email, error="Пароль должен содержать от 10 до 128 символов", status_code=422)
     if password != form.get("password_confirm"):
         return _form_page(request, "register", email=email, error="Пароли не совпадают", status_code=422)
+    try:
+        valid_domain = accepts_mail(email.rsplit("@", 1)[1])
+    except MailLookupUnavailable:
+        return _form_page(request, "register", email=email, status_code=503,
+                          error="Не удалось проверить почтовый домен. Попробуйте позже")
+    if not valid_domain:
+        return _form_page(request, "register", email=email, status_code=422,
+                          error="Некорректный адрес почты")
     with Session(engine) as db:
         user = User(email=email, password_hash=password_hasher.hash(password), role="user")
         db.add(user)
