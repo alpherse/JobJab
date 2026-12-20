@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth_models import User, UserSession
+from app.audit import record
 from app.db import engine
 from app.vacancies import templates
 
@@ -215,6 +216,7 @@ def register(request: Request, form: Annotated[dict, Depends(read_form)]):
         try:
             db.flush()
             token = _new_session(db, user.id)
+            record(db, user.id, "register")
             db.commit()
         except IntegrityError:
             db.rollback()
@@ -249,6 +251,7 @@ def login(request: Request, form: Annotated[dict, Depends(read_form)]):
         if password_hasher.check_needs_rehash(user.password_hash):
             user.password_hash = password_hasher.hash(password)
         token = _new_session(db, user.id)
+        record(db, user.id, "login")
         db.commit()
     return _signed_in(token)
 
@@ -258,6 +261,7 @@ def logout(request: Request, form: Annotated[dict, Depends(read_form)], user: An
     verify_csrf(request, form.get("csrf_token", ""), authenticated=True)
     with Session(engine) as db:
         db.execute(delete(UserSession).where(UserSession.token_hash == _hash_token(request.cookies[SESSION_COOKIE])))
+        record(db, user.id, "logout")
         db.commit()
     response = _redirect("/")
     _clear_cookie(response, SESSION_COOKIE)
@@ -306,6 +310,7 @@ def change_password(
         account.password_hash = password_hasher.hash(new)
         db.execute(delete(UserSession).where(UserSession.user_id == account.id))
         token = _new_session(db, account.id, cleanup_expired=False)
+        record(db, account.id, "password.changed")
         db.commit()
 
     return _signed_in(token, "/settings?saved=true")

@@ -23,6 +23,8 @@ from app.db import Base
 
 class Source(Base):
     __tablename__ = "sources"
+    created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (UniqueConstraint("code", name="uq_sources_code"),)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -33,6 +35,8 @@ class Source(Base):
 
 class Employer(Base):
     __tablename__ = "employers"
+    created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (
         UniqueConstraint("official_domain", name="uq_employers_official_domain"),
     )
@@ -59,6 +63,8 @@ class EmployerSource(Base):
 
 class Vacancy(Base):
     __tablename__ = "vacancies"
+    created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (
         UniqueConstraint("source_id", "external_id", name="uq_vacancies_source_external"),
         CheckConstraint(
@@ -69,7 +75,9 @@ class Vacancy(Base):
             "salary_min >= 0 AND salary_max >= 0 AND salary_min <= salary_max",
             name="ck_vacancies_salary_bounds",
         ),
+        CheckConstraint("hours_per_day BETWEEN 1 AND 24", name="ck_vacancy_hours"),
         Index("ix_vacancies_employer", "employer_id"),
+        Index("ix_catalog_recent", text("published_at DESC NULLS LAST"), text("id DESC"), postgresql_where=text("status <> 'closed'")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

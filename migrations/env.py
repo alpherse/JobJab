@@ -3,6 +3,7 @@ from alembic import context
 from app.db import engine
 from app.models import Base
 import app.favorite_models
+import app.audit
 import app.profile_models
 import app.auth_models  # Register account tables in Base.metadata.
 
