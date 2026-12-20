@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
 {% block title %}Редактирование профиля — JobJab{% endblock %}
 {% block content %}
+<script defer src="{{ url_for('static', path='/profile.js') }}"></script>
 <section class="settings-page">
   <h1>Аккаунт</h1>
   {% include 'account_nav.html' %}
   <section class="panel settings-content">
   <h2>Редактирование профиля</h2>
   <p class="small-note">Все поля необязательные</p>
-  {% if error %}<p role="alert" class="field-error">{{ error }}</p>{% endif %}
-  <form method="post" action="{{ url_for('save_profile') }}" class="profile-form">
+  {% if error %}<p role="alert" class="field-error" data-profile-error>{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('save_profile') }}" class="profile-form" data-profile-form>
     <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
     <label class="field">Желаемая должность<input class="form-control" name="title" maxlength="150" value="{{ profile.title or '' }}" placeholder="Python-разработчик"></label>
     <label class="field">Навыки через запятую<textarea class="form-control" name="skills" maxlength="500" rows="3" placeholder="Python, SQL, Docker">{{ profile.skills or '' }}</textarea></label>
@@ -16,9 +17,10 @@
     <label class="field">Регион<input class="form-control" name="region" maxlength="150" value="{{ profile.region or '' }}" placeholder="Красноярск"></label>
     <label class="field">Формат работы<select class="form-select" name="work_format"><option value="">Любой</option>{% for key, label in work_formats.items() %}<option value="{{ key }}"{% if profile.work_format == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label class="field">Зарплата от, ₽<input class="form-control" type="number" name="salary_min" min="1" max="1000000000" step="1" value="{{ profile.salary_min or '' }}"></label>
-    <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap gap-2 profile-actions">
       <button class="btn btn-primary" type="submit">Сохранить</button>
       <a class="btn btn-outline-secondary" href="{{ url_for('account_page') }}">Отмена</a>
+      <button type="button" class="btn profile-clear" data-profile-clear hidden>Очистить поля</button>
     </div>
   </form>
   </section>
