@@ -3,7 +3,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
+
+from app.comparison_pdf import build_report
 from sqlalchemy.orm import Session
 
 from app.db import engine
@@ -81,3 +83,24 @@ def comparison_data(
         "vacancies": [by_id[value] for value in vacancy_ids if value in by_id],
         "missing_ids": [str(value) for value in vacancy_ids if value not in by_id],
     }
+
+
+@router.get("/api/compare/pdf", response_class=Response,
+            responses={200: {"content": {"application/pdf": {}}}})
+def comparison_pdf(
+    request: Request,
+    ids: Annotated[list[str], Query(min_length=2, max_length=MAX_COMPARE)],
+    differences: bool = False,
+) -> Response:
+    result = comparison_data(request, ids)
+    vacancies = result["vacancies"]
+    if result["missing_ids"]:
+        raise HTTPException(409, "Vacancies changed, reload comparison")
+    if len(vacancies) != len(ids):
+        raise HTTPException(422, "Select distinct vacancies")
+    return Response(
+        build_report(vacancies, differences),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="JobJab-comparison.pdf"',
+                 "Cache-Control": "no-store"},
+    )
