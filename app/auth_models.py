@@ -9,6 +9,7 @@ from app.db import Base
 
 class User(Base):
     __tablename__ = "users"
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (
         UniqueConstraint("email", name="uq_users_email"),
         CheckConstraint("role IN ('user', 'admin')", name="ck_users_role"),

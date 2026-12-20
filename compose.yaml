@@ -39,5 +39,22 @@ services:
       retries: 10
       start_period: 10s
 
+  backup:
+    image: postgres:17
+    entrypoint: ["/bin/bash", "/job/auto-backup.sh"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-jobjab}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-jobjab}
+      PGCONNECT_TIMEOUT: "10"
+    volumes:
+      - ./scripts/auto-backup.sh:/job/auto-backup.sh:ro
+      - ./backups:/backups
+
 volumes:
   postgres_data:

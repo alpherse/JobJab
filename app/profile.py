@@ -1,13 +1,14 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy import func
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from app.auth import get_current_user, require_user, read_form, verify_csrf
 from app.auth_models import User
+from app.audit import record
 from app.db import engine
-from app.profile_models import UserProfile
+from app.profile_models import ProfileSkill, Skill, UserProfile
 from app.vacancies import templates, WORK_FORMATS, EXPERIENCE_LEVELS
 
 router = APIRouter(include_in_schema=False)
@@ -68,6 +69,21 @@ def profile_page(request: Request):
     return render(request, load_profile(user.id))
 
 
+def replace_skills(db, user_id, raw):
+    # The profile upsert holds the row lock until this transaction commits.
+    names = list(dict.fromkeys(part.strip() for part in (raw or '').split(',') if part.strip()))
+    db.execute(delete(ProfileSkill).where(ProfileSkill.user_id == user_id))
+    if not names:
+        return
+    # Acquire shared dictionary keys in a consistent order across concurrent saves.
+    db.execute(insert(Skill).values([{'name': n} for n in sorted(names)]).on_conflict_do_nothing())
+    ids = dict(db.execute(select(Skill.name, Skill.id).where(Skill.name.in_(names))).all())
+    db.execute(insert(ProfileSkill), [
+        {'user_id': user_id, 'skill_id': ids[name], 'position': i}
+        for i, name in enumerate(names)
+    ])
+
+
 @router.post('/profile')
 def save_profile(request: Request, user: Annotated[User, Depends(require_user)], form: Annotated[dict, Depends(read_form)]):
     verify_csrf(request, form.get('csrf_token', ''), authenticated=True)
@@ -76,7 +92,10 @@ def save_profile(request: Request, user: Annotated[User, Depends(require_user)],
     except ValueError as exc:
         return render(request, {field: form.get(field, '')[:500] for field in FIELDS}, str(exc), 422)
     with Session(engine) as db:
+        skills = values.pop("skills")
         statement = insert(UserProfile).values(user_id=user.id, **values)
         db.execute(statement.on_conflict_do_update(index_elements=['user_id'], set_={**values, 'updated_at': func.now()}))
+        replace_skills(db, user.id, skills)
+        record(db, user.id, "profile.saved")
         db.commit()
     return RedirectResponse('/account?saved=true', status_code=303, headers={'Cache-Control': 'no-store'})

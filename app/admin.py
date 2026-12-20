@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import read_form, require_admin, verify_csrf
 from app.auth_models import User
+from app.audit import record
 from app.db import engine
 from app.models import Employer, ImportRun, Source, Vacancy
 from app.vacancies import VACANCY_STATUSES, _vacancy_rows, templates
@@ -54,7 +55,7 @@ def admin_vacancies(request: Request, q: Annotated[str, Query(max_length=150)] =
 
 
 @router.post('/vacancies/{vacancy_id}/status')
-def admin_vacancy_status(request: Request, vacancy_id: int, form: Annotated[dict, Depends(read_form)]):
+def admin_vacancy_status(admin: Annotated[User, Depends(require_admin)], request: Request, vacancy_id: int, form: Annotated[dict, Depends(read_form)]):
     verify_csrf(request, form.get('csrf_token', ''), authenticated=True)
     status = form.get('status')
     if status not in VACANCY_STATUSES:
@@ -65,7 +66,9 @@ def admin_vacancy_status(request: Request, vacancy_id: int, form: Annotated[dict
         vacancy = db.get(Vacancy, vacancy_id, with_for_update=True)
         if vacancy is None:
             raise HTTPException(404, 'Vacancy not found')
-        vacancy.status = status
+        if vacancy.status != status:
+            record(db, admin.id, f"vacancy.{vacancy.status}.{status}", vacancy_id)
+            vacancy.status = status
         db.commit()
     return RedirectResponse('/admin/vacancies', status_code=303)
 

@@ -31,6 +31,11 @@ def main():
     assert 'Совпадает: Должность, Формат работы</p>' in ranked
     assert 'Совпадает: Должность, Формат работы.' not in ranked
     assert 'Python-разработчик' in request(a, '/recommendations')
+    skills = {'skills': ' Python, SQL, Python, C++, , C# ', 'csrf_token': ta}
+    assert '<dd>Python, SQL, C++, C#</dd>' in request(a, '/profile', 'POST', skills)
+    assert 'Python, SQL, C++, C#' in request(a, '/profile')
+    assert 'Python, SQL, C++, C#' not in request(b, '/account')
+    assert 'Python-разработчик' in request(a, '/recommendations')
     summary = request(a, '/profile', 'POST', {'csrf_token': ta})
     assert 'Профиль сохранён' in summary
     assert 'Профиль пока не заполнен' in summary
