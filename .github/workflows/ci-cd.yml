@@ -36,8 +36,8 @@ jobs:
 
       - name: Import demo vacancies twice
         run: |
-          docker compose exec -T api python -m app.import_vacancies - < examples/vacancies.json
-          docker compose exec -T api python -m app.import_vacancies - < examples/vacancies.json
+          docker compose exec -T api python -m app.import_vacancies - < .github/fixtures/vacancies.json
+          docker compose exec -T api python -m app.import_vacancies - < .github/fixtures/vacancies.json
 
       - name: Check health, catalog and vacancy page
         run: python3 .github/scripts/smoke_test.py
