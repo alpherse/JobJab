@@ -31,7 +31,7 @@ def account():
     page = request(b, '/register')
     csrf = re.search(r'name="csrf_token" value="([A-Za-z0-9_-]+)"', page).group(1)
     password = secrets.token_urlsafe(24)
-    page = request(b, '/register', 'POST', {'email': f'favorites-{secrets.token_hex(8)}@example.com', 'password': password, 'password_confirm': password, 'csrf_token': csrf})
+    page = request(b, '/register', 'POST', {'email': f'favorites-{secrets.token_hex(8)}@gmail.com', 'password': password, 'password_confirm': password, 'csrf_token': csrf})
     token = re.search(r'name="favorites-csrf" content="([A-Za-z0-9_-]+)"', page).group(1)
     return b, token
 
@@ -40,11 +40,15 @@ def main():
     guest = browser()
     page = request(guest, '/catalog')
     vacancy_id = re.search(r'data-compare-id="(\d+)"', page).group(1)
+    assert 'favorite-toggle' not in page
+    assert 'favorite-toggle' not in request(guest, '/vacancies/' + vacancy_id)
     path = '/api/favorites/' + vacancy_id
     request(guest, '/api/favorites', expected=401)
     request(guest, path, 'POST', expected=401)
     request(guest, path, 'DELETE', expected=401)
     a, ta = account()
+    assert 'data-favorite-id=' in request(a, '/catalog')
+    assert 'data-favorite-id=' in request(a, '/vacancies/' + vacancy_id)
     b, tb = account()
     def ids(who):
         return json.loads(request(who, '/api/favorites'))['ids']
