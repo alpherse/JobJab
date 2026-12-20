@@ -8,6 +8,7 @@
     <label class="compare-differences" data-compare-differences-control hidden>
       <input type="checkbox" data-compare-differences> Только различия
     </label>
+    <button class="btn btn-outline-secondary" type="button" data-compare-pdf="{{ url_for('comparison_pdf') }}" hidden>Скачать PDF</button>
     <button class="btn btn-outline-secondary button button-outline" type="button" data-compare-clear>Очистить</button>
     <a class="btn btn-primary button" href="{{ url_for('vacancy_catalog') }}">Добавить вакансии</a>
   </div>

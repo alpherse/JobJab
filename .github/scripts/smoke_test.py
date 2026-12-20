@@ -60,6 +60,15 @@ def main() -> None:
         query = urlencode({**filters, key: value, "salary_max": 300000})
         assert "Вакансии не найдены" in get("/catalog?" + query), key
 
+    ids = re.findall(r'data-compare-id="(\d+)"', get("/catalog"))[:4]
+    assert len(ids) == 4
+    assert "Скачать PDF" in get("/compare")
+    for selection in (ids[:2], ids):
+        params = urlencode({"ids": selection, "differences": len(selection) == 2}, doseq=True)
+        with urlopen(f"{BASE_URL}/api/compare/pdf?{params}", timeout=15) as result:
+            assert result.headers.get_content_type() == "application/pdf"
+            assert result.headers.get_content_disposition() == "attachment"
+            assert result.read().startswith(b"%PDF-")
     auth_smoke_test()
     favorites_smoke_test()
     personalization_smoke_test()

@@ -1,5 +1,3 @@
 {% if current_user %}
 <button type="button" class="favorite-toggle" data-favorite-id="{{ vacancy.id }}" aria-pressed="false" aria-label="Добавить в избранное" title="Добавить в избранное" disabled>{{ icon('heart', 21) }}</button>
-{% else %}
-<a class="favorite-toggle" href="{{ url_for('login_page') }}" aria-label="Войти, чтобы добавить в избранное" title="Войти, чтобы добавить в избранное">{{ icon('heart', 21) }}</a>
 {% endif %}

@@ -12,7 +12,7 @@ BASE_URL = "http://127.0.0.1:8000"
 def main() -> None:
     jar = CookieJar()
     browser = build_opener(HTTPCookieProcessor(jar))
-    email = f"ci-{secrets.token_hex(8)}@example.com"
+    email = f"ci-{secrets.token_hex(8)}@gmail.com"
     password = secrets.token_urlsafe(24)
 
     def request(path, fields=None, expected=200, client=browser):
@@ -41,6 +41,9 @@ def main() -> None:
     fields = {"email": email, "password": password, "password_confirm": password, "role": "admin"}
     request("/register", fields, expected=403)
     fields["csrf_token"] = csrf(page)
+    for invalid in ("student@yandex.r", "student@example.com", "wrong-address"):
+        _, error = request("/register", {**fields, "email": invalid}, expected=422)
+        assert "Некорректный адрес почты" in error
     url, page = request("/register", fields)
     assert url.endswith("/account") and email in page and "Пользователь" in page
     request("/admin", expected=403)

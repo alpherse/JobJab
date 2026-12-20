@@ -91,7 +91,40 @@
   const table = page?.querySelector('[data-compare-table]');
   const onlyDifferences = page?.querySelector('[data-compare-differences]');
   const differenceControl = page?.querySelector('[data-compare-differences-control]');
+  const pdf = page?.querySelector('[data-compare-pdf]');
+  let pdfIds = [];
   let currentRequest;
+
+  async function downloadPdf() {
+    const selection = pdfIds;
+    if (selection.length < 2 || pdf.disabled) return;
+    const url = new URL(pdf.dataset.comparePdf, location.href);
+    selection.forEach(id => url.searchParams.append('ids', id));
+    if (onlyDifferences.checked) url.searchParams.set('differences', 'true');
+    pdf.disabled = true;
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('application/pdf')) {
+        throw new Error('PDF unavailable');
+      }
+      const blob = await response.blob();
+      if (selection !== pdfIds) return;
+      const anchor = document.createElement('a');
+      anchor.href = URL.createObjectURL(blob);
+      anchor.download = 'JobJab-comparison.pdf';
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 60000);
+    } catch {
+      if (selection === pdfIds) {
+        notice.textContent = 'Не удалось скачать PDF — обновите сравнение и попробуйте ещё раз';
+        notice.hidden = false;
+      }
+    } finally {
+      pdf.disabled = false;
+    }
+  }
 
   const fields = [
     ['Работодатель', 'company'],
@@ -176,6 +209,8 @@
     }
     tbody.append(links);
     table.append(tbody);
+    pdfIds = vacancies.map(item => item.id);
+    pdf.hidden = vacancies.length < 2;
     differenceControl.hidden = vacancies.length < 2;
     applyDifferences();
     wrap.hidden = false;
@@ -185,6 +220,8 @@
     message.hidden = !value;
   }
   async function load() {
+    pdfIds = [];
+    pdf.hidden = true;
     currentRequest?.abort();
     const controller = new AbortController();
     currentRequest = controller;
@@ -233,6 +270,7 @@
   updateControls(read());
   if (page) {
     page.querySelector('[data-compare-clear]').addEventListener('click', () => change([], 'Сравнение очищено'));
+    pdf.addEventListener('click', downloadPdf);
     onlyDifferences.addEventListener('change', applyDifferences);
     load();
   }
