@@ -11,6 +11,9 @@
 lab1/
 .aws
 docs/
+!/docs/
+/docs/*
+!/docs/vacancy-collection.md
 
 # Python and local settings
 .venv/
@@ -81,3 +84,5 @@ dist/
 .vscode/
 .DS_Store
 Thumbs.db
+
+tests/
