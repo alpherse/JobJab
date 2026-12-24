@@ -12,6 +12,7 @@ from app.comparison import router as comparison_router
 from app.auth import router as auth_router
 from app.favorites import router as favorites_router
 from app.profile import router as profile_router
+from app.proxy import ForwardedOriginMiddleware
 from app.recommendations import router as recommendations_router
 
 from app.admin import router as admin_router
@@ -34,6 +35,9 @@ async def prevent_personal_page_caching(request: Request, call_next):
     if response.headers.get("content-type", "").startswith("text/html"):
         response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+app.add_middleware(ForwardedOriginMiddleware)
 
 
 @app.get(

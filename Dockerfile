@@ -14,4 +14,5 @@ COPY migrations ./migrations
 
 USER 10001:10001
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Let JobJab verify the direct peer before any X-Forwarded-For processing.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]

@@ -359,6 +359,39 @@ docker compose exec -T api python -m app.import_vacancies --format trudvsem - < 
 
 Подтверждение электронной почты, восстановление пароля и ограничение частоты попыток входа и проверки текущего пароля пока не реализованы.
 
+### HTTPS за Xray и Caddy
+
+При схеме Xray REALITY (443) → Caddy (TLS на 8443) → JobJab (HTTP на 127.0.0.1:8000)
+оставьте порт приложения доступным только на loopback. Установите в серверном `.env`
+`AUTH_COOKIE_SECURE=true`.
+
+[Caddy по умолчанию задаёт оба прокси-заголовка](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#defaults).
+Если до приложения уже доходят `https` и публичный домен без внутреннего порта, менять
+Caddyfile не требуется. Иначе в HTTPS-блоке нужного домена задайте публичный адрес явно,
+заменив `jobs.example.com` своим доменом без порта.
+
+```caddyfile
+reverse_proxy 127.0.0.1:8000 {
+    header_up X-Forwarded-Proto https
+    header_up X-Forwarded-Host jobs.example.com
+}
+```
+
+JobJab принимает заголовки только от адресов из `TRUSTED_PROXY_CIDRS`. По умолчанию это
+`127.0.0.1,::1,172.17.0.0/16`. В сети с другими контейнерами лучше ограничить доверие
+адресом, с которого приложение видит Caddy. Например, для шлюза `172.17.0.1` укажите
+`TRUSTED_PROXY_CIDRS=172.17.0.1/32`. При переопределении команды запуска сохраните
+флаг Uvicorn `--no-proxy-headers`, чтобы проверка видела IP непосредственного подключения.
+
+После обновления образа проверьте исходный HTML страницы входа. Адреса статики и
+`action` формы должны начинаться с `https://jobs.example.com/` без портов 8000 и 8443.
+В тестовой среде с загруженными вакансиями, стандартным списком прокси и
+`AUTH_COOKIE_SECURE=false` проверку можно запустить внутри контейнера по HTTP.
+
+```bash
+docker compose exec -T api python - < .github/scripts/proxy_smoke_test.py
+```
+
 ## Остановка приложения
 
 ```bash
