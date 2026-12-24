@@ -361,6 +361,12 @@ docker compose exec -T api python -m app.import_vacancies --format trudvsem - < 
 
 ### HTTPS за Xray и Caddy
 
+Для одного публичного домена укажите в серверном `.env` значение
+`PUBLIC_ORIGIN=https://jobjab.org` и `AUTH_COOKIE_SECURE=true`.
+Замените домен своим. Приложение использует этот адрес для ссылок, форм и проверки
+CSRF независимо от адреса шлюза Docker и заголовков прокси. Локально оставьте
+`PUBLIC_ORIGIN` пустым. Тогда действуют настройки доверенных прокси ниже.
+
 При схеме Xray REALITY (443) → Caddy (TLS на 8443) → JobJab (HTTP на 127.0.0.1:8000)
 оставьте порт приложения доступным только на loopback. Установите в серверном `.env`
 `AUTH_COOKIE_SECURE=true`.

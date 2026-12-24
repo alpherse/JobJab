@@ -23,6 +23,13 @@ def _valid_host(value: str) -> bool:
 class ForwardedOriginMiddleware:
     def __init__(self, app: ASGIApp):
         self.app = app
+        self.public_host = None
+        origin = os.getenv("PUBLIC_ORIGIN", "").strip()
+        if origin:
+            host = origin.removeprefix("https://").removesuffix("/")
+            if not origin.startswith("https://") or not _valid_host(host):
+                raise ValueError("PUBLIC_ORIGIN must be https://hostname[:port]")
+            self.public_host = host
         cidrs = os.getenv("TRUSTED_PROXY_CIDRS", "127.0.0.1,::1,172.17.0.0/16")
         self.networks = [ip_network(item.strip()) for item in cidrs.split(",") if item.strip()]
 
@@ -34,8 +41,17 @@ class ForwardedOriginMiddleware:
         return any(address in network for network in self.networks)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        # A fixed public origin is independent of the Docker gateway and client headers.
+        if self.public_host:
+            scope = dict(scope, scheme="https")
+            MutableHeaders(scope=scope)["host"] = self.public_host
+            return await self.app(scope, receive, send)
+
         client = scope.get("client")
-        if scope["type"] != "http" or not client or not self._trusted(client[0]):
+        if not client or not self._trusted(client[0]):
             return await self.app(scope, receive, send)
 
         scope = scope.copy()
