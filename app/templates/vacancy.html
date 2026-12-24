@@ -8,7 +8,7 @@
       <div class="detail-title">{% include 'employer_icon.html' %}<h1>{{ vacancy.title }}</h1>{% include 'favorite_button.html' %}</div>
       <p class="detail-salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') | replace('–', ' – ') }}</p>
       <p class="company-name">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
-      <p class="entry-meta"><span class="status-dot {{ vacancy.status }}"></span>{{ vacancy_statuses[vacancy.status] }}</p>
+      <p class="entry-meta"><span class="status-dot {{ vacancy.status }}"></span>{% include 'availability.html' %}</p>
     </header>
     <dl class="facts">
       <div><dt>Регион</dt><dd>{{ vacancy.region or 'Не указан' }}</dd></div>
@@ -19,8 +19,8 @@
     </dl>
     {% if vacancy.description %}<section class="description"><h2>Описание</h2><div class="description-text">{{ vacancy.description }}</div></section>{% endif %}
     <div class="compare-detail-actions">
-      {% if original_url %}<a class="btn btn-primary" href="{{ original_url }}">Открыть на сайте источника ↗</a>{% endif %}
-      {% if vacancy.status != 'closed' %}{% include 'compare_button.html' %}{% endif %}
+      {% if original_url and vacancy.status != 'closed' and not vacancy.hidden_at %}<a class="btn btn-primary" href="{{ original_url }}">Открыть на сайте источника ↗</a>{% endif %}
+      {% if vacancy.status != 'closed' and not vacancy.hidden_at %}{% include 'compare_button.html' %}{% endif %}
     </div>
   </article>
 </section>

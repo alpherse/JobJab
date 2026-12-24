@@ -16,6 +16,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -77,7 +78,7 @@ class Vacancy(Base):
         ),
         CheckConstraint("hours_per_day BETWEEN 1 AND 24", name="ck_vacancy_hours"),
         Index("ix_vacancies_employer", "employer_id"),
-        Index("ix_catalog_recent", text("published_at DESC NULLS LAST"), text("id DESC"), postgresql_where=text("status <> 'closed'")),
+        Index("ix_catalog_recent", text("published_at DESC NULLS LAST"), text("id DESC"), postgresql_where=text("status <> 'closed' AND hidden_at IS NULL")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -108,6 +109,20 @@ class Vacancy(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     status: Mapped[str] = mapped_column(String(16), server_default="unknown")
+
+    company_code: Mapped[str | None] = mapped_column(Text)
+    tracking_since: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_missing_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    close_reason: Mapped[str | None] = mapped_column(Text)
+
+    @classmethod
+    def visible(cls):
+        return (cls.status != "closed") & cls.hidden_at.is_(None)
 
 
 class ImportRun(Base):
@@ -142,3 +157,21 @@ class ImportRun(Base):
     accepted_count: Mapped[int] = mapped_column(server_default=text("0"))
     rejected_count: Mapped[int] = mapped_column(server_default=text("0"))
     error_message: Mapped[str | None] = mapped_column(Text)
+
+    search_query: Mapped[str | None] = mapped_column(Text)
+    complete: Mapped[bool] = mapped_column(server_default=text("false"))
+    lifecycle: Mapped[dict | None] = mapped_column(JSONB)
+
+
+class VacancyQuery(Base):
+    __tablename__ = "vacancy_queries"
+    vacancy_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vacancies.id", ondelete="CASCADE"), primary_key=True)
+    query: Mapped[str] = mapped_column(Text, primary_key=True)
+    run_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("import_runs.id"))
+
+
+class RemovedVacancy(Base):
+    __tablename__ = "removed_vacancies"
+    source_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("sources.id"), primary_key=True)
+    external_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    closed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

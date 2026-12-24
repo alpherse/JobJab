@@ -4,16 +4,17 @@ import argparse
 import json
 import sys
 from decimal import Decimal
+from functools import partial
 from http.client import HTTPException
+from itertools import count
 from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from app.trudvsem import parse_response
+from app.trudvsem import API_URL, SOURCE, lookup, parse_response
 
 
-API_URL = "http://opendata.trudvsem.ru/api/v1/vacancies"
 PAGE_SIZE = 100
 RETRYABLE_STATUSES = {500, 502, 503, 504}
 
@@ -36,10 +37,11 @@ def _request_page(query: str, offset: int, page_size: int, timeout: int) -> dict
         sleep(delay)
 
 
-def _fetch_batch(query: str, max_pages: int, *, page_size=PAGE_SIZE, timeout=60, first_page=False):
+def _fetch_batch(query: str, *, page_size=PAGE_SIZE, timeout=60, first_page=False):
     batch = None
     seen_pages = set()
-    for offset in range(max_pages):
+    expected = None
+    for offset in count():
         try:
             payload = _request_page(query, offset, page_size, timeout)
             page, = parse_response(payload).sources
@@ -51,6 +53,8 @@ def _fetch_batch(query: str, max_pages: int, *, page_size=PAGE_SIZE, timeout=60,
             record["external_id"] for record in page.vacancies
             if isinstance(record, dict) and isinstance(record.get("external_id"), str)
         )
+        if page.vacancies and not ids:
+            raise RuntimeError(f"Страница {offset + 1}: нет идентификаторов вакансий")
         if ids and ids in seen_pages:
             raise RuntimeError(f"Страница {offset + 1}: API повторил набор вакансий")
         seen_pages.add(ids)
@@ -68,13 +72,21 @@ def _fetch_batch(query: str, max_pages: int, *, page_size=PAGE_SIZE, timeout=60,
         ):
             total = int(reported_total)
 
+        if not first_page and total is not None:
+            if expected is not None and total != expected:
+                raise RuntimeError("Объём выдачи изменился во время загрузки")
+            expected = total
+        if expected is not None and total is None:
+            raise RuntimeError("API перестал передавать общий размер выдачи")
         print(f"Страница {offset + 1}: получено {len(batch.vacancies)} из {total if total is not None else '?'}",
               file=sys.stderr)
         if first_page and page.vacancies:
             if len(page.vacancies) > page_size:
                 raise RuntimeError("API превысил запрошенный размер страницы")
             return batch
-        if total is not None and len(batch.vacancies) >= total:
+        if total is not None and len(batch.vacancies) > total:
+            raise RuntimeError("API вернул больше вакансий, чем заявлено")
+        if total is not None and len(batch.vacancies) == total:
             return batch
         if not page.vacancies:
             if total is not None:
@@ -83,53 +95,70 @@ def _fetch_batch(query: str, max_pages: int, *, page_size=PAGE_SIZE, timeout=60,
         if total is None and len(page.vacancies) < page_size:
             return batch
 
-    raise RuntimeError(f"Достигнут лимит страниц ({max_pages}). Уточни запрос или увеличь --max-pages.")
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Синхронизация вакансий «Работы России»")
-    parser.add_argument("--query", required=True, help="Поисковая фраза")
-    parser.add_argument("--max-pages", type=int, default=20, help="Лимит страниц (по умолчанию 20)")
+    parser.add_argument("--query", required=True, action="append", help="Поисковая фраза")
     parser.add_argument("--page-size", type=int, default=PAGE_SIZE, help="Вакансий на страницу (1–100)")
     parser.add_argument("--timeout", type=int, default=60, help="Сетевой тайм-аут в секундах")
     parser.add_argument("--first-page", action="store_true", help="Импортировать только первую страницу")
     parser.add_argument("--dry-run", action="store_true", help="Получить ответ без записи в базу")
+    parser.add_argument("--lifecycle", choices=("report", "hide", "apply"), default="report")
+    parser.add_argument("--purge", action="store_true", help="Очистка после 45 дней архива")
     args = parser.parse_args()
+    if args.purge and (args.lifecycle != "apply" or args.first_page or args.dry_run):
+        parser.error("Очистка требует полного импорта с --lifecycle apply")
     if not 1 <= args.page_size <= PAGE_SIZE or args.timeout < 1:
         parser.error("Размер страницы 1–100, тайм-аут от 1 секунды")
-    query = args.query.strip()
-    if not query or args.max_pages < 1:
-        parser.error("Нужны непустая поисковая фраза и положительное число страниц")
-
-    try:
-        batch = _fetch_batch(query, args.max_pages, page_size=args.page_size,
-                             timeout=args.timeout, first_page=args.first_page)
-    except RuntimeError as error:
-        print(f"Синхронизация прервана до записи в базу. {error}", file=sys.stderr)
-        return 2
-
+    queries = list(dict.fromkeys(q.strip() for q in args.query))
+    if not all(queries):
+        parser.error("Нужна непустая поисковая фраза")
     if args.dry_run:
-        print(f"Получено вакансий: {len(batch.vacancies)}. База не изменена.")
+        try:
+            for query in queries:
+                batch = _fetch_batch(query, page_size=args.page_size,
+                                     timeout=args.timeout, first_page=args.first_page)
+                print(f"Получено вакансий: {len(batch.vacancies)}. База не изменена.")
+        except RuntimeError as error:
+            print(error, file=sys.stderr)
+            return 2
         return 0
 
     from sqlalchemy.exc import SQLAlchemyError
+    from app.import_schema import SourceBatch
+    from app.import_vacancies import fail_run, import_source, start_run
+    from app.vacancy_lifecycle import expire_due, reconcile
 
-    from app.import_vacancies import import_source
+    runs = []
+    for query in queries:
+        print(f"Запрос: {query}", file=sys.stderr)
+        try:
+            started = start_run(SourceBatch(source=SOURCE, vacancies=[]), query)
+            try:
+                batch = _fetch_batch(query, page_size=args.page_size,
+                                     timeout=args.timeout, first_page=args.first_page)
+            except RuntimeError as error:
+                run = fail_run(started[1], str(error))
+            else:
+                run = import_source(batch, started=started, mode=args.lifecycle, first_page=args.first_page)
+        except SQLAlchemyError as error:
+            print(f"Ошибка базы данных ({type(error).__name__})", file=sys.stderr)
+            continue
+        runs.append(run)
+        print(f"trudvsem: {run.status}, run={run.id}, received={run.received_count}, "
+              f"accepted={run.accepted_count}, rejected={run.rejected_count}")
+        if run.error_message:
+            print(run.error_message, file=sys.stderr)
 
-
-    try:
-        run = import_source(batch)
-    except SQLAlchemyError as error:
-        print(f"Ошибка базы данных ({type(error).__name__})", file=sys.stderr)
+    if runs and not args.first_page:
+        expire_due(runs[-1], args.lifecycle)
+    if len(runs) != len(queries) or any(r.status != "succeeded" for r in runs):
         return 1
-
-    print(
-        f"trudvsem: {run.status}, run={run.id}, "
-        f"received={run.received_count}, accepted={run.accepted_count}, rejected={run.rejected_count}"
-    )
-    if run.error_message:
-        print(run.error_message, file=sys.stderr)
-    return 0 if run.status == "succeeded" else 1
+    if not args.first_page:
+        result = reconcile(runs, partial(lookup, timeout=args.timeout), args.lifecycle, args.purge)
+        if result is False:
+            return 1
+    return 0
 
 
 if __name__ == "__main__":

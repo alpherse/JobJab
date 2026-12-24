@@ -58,7 +58,7 @@ def comparison_data(
     with Session(engine) as session:
         rows = session.execute(
             _vacancy_rows().where(
-                Vacancy.id.in_(vacancy_ids), Vacancy.status != "closed"
+                Vacancy.id.in_(vacancy_ids), Vacancy.visible()
             )
         ).all()
         by_id = {}
