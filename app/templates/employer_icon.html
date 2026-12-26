@@ -1,6 +1,10 @@
 {% set logo = employer_logo(vacancy.employer_domain, company or company_name or vacancy.employer_name) %}
+{% set source_logo = source_logos.get(vacancy.source_code) if not logo else none %}
 {% if logo %}
   <img class="employer-icon" width="60" height="60" src="{{ url_for('static', path='/' ~ logo) }}" alt="">
+{% elif source_logo %}
+  <img class="employer-icon" width="60" height="60" src="{{ url_for('static', path='/' ~ source_logo.file) }}"
+       alt="Источник — {{ source_logo.name }}" title="Источник вакансии — {{ source_logo.name }}">
 {% else %}
   <span class="employer-icon" aria-hidden="true"></span>
 {% endif %}

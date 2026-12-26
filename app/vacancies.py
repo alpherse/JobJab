@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, with_expression
 
 from app.db import engine
-from app.employer_logos import employer_logo
+from app.employer_logos import SOURCE_LOGOS, employer_logo
 from app.models import Employer, Source, Vacancy
 
 
@@ -80,6 +80,7 @@ templates.env.filters["salary"] = _salary
 templates.env.filters["published_date"] = _published_date
 templates.env.globals.update(
     employer_logo=employer_logo,
+    source_logos=SOURCE_LOGOS,
     work_formats=WORK_FORMATS,
     experience_levels=EXPERIENCE_LEVELS,
     vacancy_statuses=VACANCY_STATUSES,

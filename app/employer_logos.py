@@ -23,3 +23,6 @@ def employer_logo(domain, name):
     if domain:
         return _by_domain.get(domain.casefold().removeprefix("www.").rstrip("."))
     return _by_name.get(_name(name)) if name else None
+
+
+SOURCE_LOGOS = json.loads(Path(__file__).with_name("source_logos.json").read_text(encoding="utf-8"))
