@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Сравнение вакансий — JobJab{% endblock %}
 {% block content %}
+{% if not current_user %}
+<section class="catalog-page compare-page">
+  <h1>Сравнение вакансий</h1>
+  <p>Войдите, чтобы сравнить вакансии и скачать PDF. Ваш выбор сохранится в этом браузере.</p>
+  <a class="btn btn-primary" href="{{ url_for('login_page') }}">Войти</a>
+</section>
+{% else %}
 <div class="catalog-page compare-page" data-compare-page data-api="{{ url_for('comparison_data') }}">
   <h1>Сравнение вакансий</h1>
   <div class="compare-toolbar" data-compare-toolbar hidden>
@@ -19,4 +26,5 @@
   </div>
   <noscript><p class="empty-state">Для сравнения вакансий необходимо включить JavaScript</p></noscript>
 </div>
+{% endif %}
 {% endblock %}

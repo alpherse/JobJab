@@ -1,10 +1,11 @@
-"""Public vacancy comparison; selections are stored by the browser."""
+"""Authenticated vacancy comparison; selections are stored by the browser."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, Response
 
+from app.auth import require_user
 from app.comparison_pdf import build_report
 from sqlalchemy.orm import Session
 
@@ -36,7 +37,7 @@ def vacancy_comparison(request: Request) -> HTMLResponse:
     )
 
 
-@router.get("/api/compare")
+@router.get("/api/compare", dependencies=[Depends(require_user)])
 def comparison_data(
     request: Request,
     ids: Annotated[list[str], Query(max_length=MAX_COMPARE)] = [],
@@ -85,7 +86,7 @@ def comparison_data(
     }
 
 
-@router.get("/api/compare/pdf", response_class=Response,
+@router.get("/api/compare/pdf", dependencies=[Depends(require_user)], response_class=Response,
             responses={200: {"content": {"application/pdf": {}}}})
 def comparison_pdf(
     request: Request,
