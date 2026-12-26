@@ -53,7 +53,6 @@ services:
       start_period: 10s
 
   trudvsem:
-    profiles: ["imports"]
     build: .
     init: true
     command: ["python", "-m", "app.trudvsem_worker"]

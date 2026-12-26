@@ -37,9 +37,34 @@ def _request_page(query: str, offset: int, page_size: int, timeout: int) -> dict
         sleep(delay)
 
 
+def _page_rows(page):
+    return {
+        row["external_id"].strip(): row for row in page.vacancies
+        if isinstance(row, dict) and isinstance(row.get("external_id"), str) and row["external_id"].strip()
+    }
+
+
+def _retry_overlap(query, offset, page_size, timeout, page, rows, seen, meta):
+    # Keep the original data unless the retry fills the gap without losing any new ID.
+    print(f"Страница {offset + 1}: повтор ID, перечитываю страницу", file=sys.stderr)
+    try:
+        payload = _request_page(query, offset, page_size, timeout)
+        retry, = parse_response(payload).sources
+    except (OSError, HTTPException, ValueError) as error:
+        print(f"Повторный запрос не удался: {error}", file=sys.stderr)
+        return page, rows
+    fresh = _page_rows(retry)
+    if (len(fresh) == len(retry.vacancies) == len(page.vacancies)
+            and fresh.keys().isdisjoint(seen) and rows.keys() - seen.keys() <= fresh.keys()
+            and payload.get("meta") == meta):
+        return retry, fresh
+    return page, rows
+
+
 def _fetch_batch(query: str, *, page_size=PAGE_SIZE, timeout=60, first_page=False):
     batch = None
     seen_pages = set()
+    seen_rows = {}
     expected = None
     for offset in count():
         try:
@@ -49,15 +74,19 @@ def _fetch_batch(query: str, *, page_size=PAGE_SIZE, timeout=60, first_page=Fals
             raise RuntimeError(f"Страница {offset + 1}: {error}") from error
 
         # A repeated page usually means the API ignored the requested offset.
-        ids = frozenset(
-            record["external_id"] for record in page.vacancies
-            if isinstance(record, dict) and isinstance(record.get("external_id"), str)
-        )
+        rows = _page_rows(page)
+        ids = frozenset(rows)
         if page.vacancies and not ids:
             raise RuntimeError(f"Страница {offset + 1}: нет идентификаторов вакансий")
         if ids and ids in seen_pages:
             raise RuntimeError(f"Страница {offset + 1}: API повторил набор вакансий")
-        seen_pages.add(ids)
+        overlap = ids.intersection(seen_rows)
+        # Never mask missing IDs or conflicting versions of the same vacancy.
+        if (not first_page and overlap and len(ids) == len(page.vacancies)
+                and all(rows[key] == seen_rows[key] for key in overlap)):
+            page, rows = _retry_overlap(query, offset, page_size, timeout, page, rows, seen_rows, payload.get("meta"))
+        seen_pages.add(frozenset(rows))
+        seen_rows.update(rows)
 
         if batch is None:
             batch = page
@@ -147,6 +176,10 @@ def main() -> int:
         runs.append(run)
         print(f"trudvsem: {run.status}, run={run.id}, received={run.received_count}, "
               f"accepted={run.accepted_count}, rejected={run.rejected_count}")
+        if run.lifecycle and "import_duplicates" in run.lifecycle:
+            print(f"trudvsem: unique={run.lifecycle['import_unique']}, "
+                  f"duplicates={run.lifecycle['import_duplicates']}. Сверка пропусков за цикл пропущена.",
+                  file=sys.stderr)
         if run.error_message:
             print(run.error_message, file=sys.stderr)
 
@@ -154,7 +187,7 @@ def main() -> int:
         expire_due(runs[-1], args.lifecycle)
     if len(runs) != len(queries) or any(r.status != "succeeded" for r in runs):
         return 1
-    if not args.first_page:
+    if not args.first_page and all(run.complete for run in runs):
         result = reconcile(runs, partial(lookup, timeout=args.timeout), args.lifecycle, args.purge)
         if result is False:
             return 1

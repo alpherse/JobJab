@@ -45,3 +45,16 @@ class SyncTest(unittest.TestCase):
         fetch.return_value = response()
         with self.assertRaisesRegex(RuntimeError, "превысил"):
             _fetch_batch("python", page_size=2, first_page=True)
+
+    @patch("app.sync_trudvsem._request_page")
+    def test_overlap_retry_preserves_new_ids(self, fetch):
+        def page(ids):
+            return {"status": 200, "meta": {"total": 4},
+                    "results": {"vacancies": [{"vacancy": {"id": key}} for key in ids]}}
+        for retry, expected in [("cd", "abcd"), ("bc", "abbc"), ("de", "abbc")]:
+            with self.subTest(retry=retry):
+                fetch.reset_mock()
+                fetch.side_effect = [page("ab"), page("bc"), page(retry)]
+                batch = _fetch_batch("python", page_size=2)
+                self.assertEqual([r["external_id"] for r in batch.vacancies], list(expected))
+                self.assertEqual([c.args[1] for c in fetch.call_args_list], [0, 1, 1])

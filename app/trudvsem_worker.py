@@ -1,9 +1,12 @@
 """Run full Trudvsem imports sequentially in a dedicated container."""
+import argparse
+import fcntl
 import logging
 import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 
 log = logging.getLogger("trudvsem")
 
@@ -16,16 +19,27 @@ def positive(name, default):
 
 
 def run_cycle(queries, options):
-    # Reconcile only after every query has completed, including overlapping searches.
-    result = subprocess.run(
-        [sys.executable, "-m", "app.sync_trudvsem", *(f"--query={q}" for q in queries), *options],
-        check=False,
-    )
-    if result.returncode:
-        log.error("Ошибка цикла синхронизации, код %d", result.returncode)
+    # The scheduler and docker compose exec --once share the container's /tmp.
+    with open("/tmp/jobjab-trudvsem.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log.warning("Сбор уже идёт, второй проход пропущен")
+            return 1
+        log.info("Начинаю сбор, поисковых фраз: %d", len(queries))
+        result = subprocess.run(
+            [sys.executable, "-m", "app.sync_trudvsem", *(f"--query={q}" for q in queries), *options],
+            check=False,
+            pass_fds=(lock.fileno(),),
+        )
+        if result.returncode:
+            log.error("Ошибка цикла синхронизации, код %d", result.returncode)
+        else:
+            log.info("Сбор завершён")
+        return result.returncode
 
 
-def main():
+def main(*, once=False):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     phrases = os.getenv("TRUDVSEM_QUERIES", "python").split("|")
     queries = list(dict.fromkeys(q.strip() for q in phrases if q.strip()))
@@ -43,14 +57,19 @@ def main():
     options.extend(["--lifecycle", mode])
     if os.getenv("TRUDVSEM_PURGE", "false").lower() == "true":
         options.append("--purge")
+    if once:
+        return run_cycle(queries, options)
     while True:
         started = time.monotonic()
         run_cycle(queries, options)
         # Skip missed slots instead of starting overlapping or catch-up imports.
         delay = interval - (time.monotonic() - started) % interval
-        log.info("Следующий запуск через %.0f с", delay)
+        due = datetime.fromtimestamp(time.time() + delay, timezone.utc)
+        log.info("Следующий запуск %s UTC (через %.0f с)", due.strftime("%Y-%m-%d %H:%M:%S"), delay)
         time.sleep(delay)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--once", action="store_true", help="Выполнить один проход с настройками контейнера")
+    raise SystemExit(main(once=parser.parse_args().once))

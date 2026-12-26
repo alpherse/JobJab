@@ -17,6 +17,7 @@ router = APIRouter(prefix='/admin', dependencies=[Depends(require_admin)], inclu
 PAGE_SIZE = 25
 FILTER_STATUSES = {**VACANCY_STATUSES, 'hidden': 'Скрыта'}
 ACTION_LABELS = {
+    'import_duplicates': 'Повторных строк', 'import_unique': 'Уникальных принятых ID',
     'pending': 'Ждут повторной проверки', 'import_reopened': 'Восстановлено',
     'import_ignored': 'Пропущено', 'import_expired': 'Истёк срок по данным импорта',
     'import_source': 'Закрыто по данным импорта', 'mode': 'Режим',

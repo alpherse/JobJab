@@ -248,3 +248,29 @@ class LifecycleTest(unittest.TestCase):
         self.session.commit()
         self.reconcile([self.batch("abc")], Mock(), "apply", purge=True)
         self.assertIsNone(self.job("d"))
+
+    def test_duplicate_rows_are_accepted_once_without_closing_missing_jobs(self):
+        from app.models import Vacancy
+        self.batch("abcd")
+        run = self.batch("abbc")
+        self.assertEqual(run.status, "succeeded")
+        self.assertFalse(run.complete)
+        self.assertEqual((run.received_count, run.accepted_count, run.rejected_count), (4, 4, 0))
+        self.assertEqual(run.lifecycle, {"import_unique": 3, "import_duplicates": 1})
+        self.assertEqual(self.session.query(Vacancy).count(), 4)
+        check = Mock()
+        self.reconcile([run], check, "apply", purge=True)
+        check.assert_not_called()
+        self.assertIsNone(self.job("d").first_missing_at)
+
+    def test_conflict_and_missing_id_still_fail(self):
+        from app.import_schema import SourceBatch
+        from app.import_vacancies import import_source, start_run
+        row = {"external_id": "a", "title": "Engineer", "original_url": "https://example.org/a"}
+        for bad in (dict(row, title="Other"), dict(row, external_id=None)):
+            batch = SourceBatch(source=SOURCE, vacancies=[row, bad])
+            run = import_source(batch, started=start_run(batch, "python"))
+            self.assertEqual(run.status, "partial")
+            self.assertEqual(run.rejected_count, 1)
+            self.assertFalse(run.complete)
+            self.assertEqual(self.job("a").title, "Engineer")

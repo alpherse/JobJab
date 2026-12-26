@@ -126,23 +126,25 @@ def _import_rows(session: Session, batch: SourceBatch, source_id: int, run_id: i
     run.received_count = len(batch.vacancies)
     first_error = None
     changes = {}
+    seen = {}
     if live and not first_page:
         history = session.scalars(select(ImportRun.received_count).where(
             ImportRun.source_id == source_id, ImportRun.search_query == run.search_query,
             ImportRun.complete, ImportRun.id < run.id,
         ).order_by(ImportRun.id.desc()).limit(7)).all()
-        ids = {row.get("external_id") for row in batch.vacancies
-               if isinstance(row, dict) and isinstance(row.get("external_id"), str)}
-        if not ids or (history and len(ids) < median(history) * 0.7):
-            first_error = "Пустая выдача или падение объёма более чем на 30%"
-        elif len(ids) != run.received_count:
-            first_error = "Повтор ID или пропуск идентификатора на страницах API"
 
     for index, raw in enumerate(batch.vacancies, 1):
         try:
             record = VacancyInput.model_validate(raw)
-            with session.begin_nested():
-                action = _save_vacancy(session, run, record, live=live, managed=managed, mode=mode)
+            if live and record.external_id in seen:
+                if raw != seen[record.external_id]:
+                    raise ValueError(f"Разные данные для одного ID {record.external_id}")
+                action = "duplicates"
+            else:
+                with session.begin_nested():
+                    action = _save_vacancy(session, run, record, live=live, managed=managed, mode=mode)
+                if live:
+                    seen[record.external_id] = raw
         except ValidationError as error:
             reason = _validation_message(error)
         except ValueError as error:
@@ -158,11 +160,17 @@ def _import_rows(session: Session, batch: SourceBatch, source_id: int, run_id: i
         if first_error is None:
             first_error = f"Vacancy #{index}: {reason}"
 
+    if live and not first_page and not first_error:
+        if not seen or (history and len(seen) < median(history) * 0.7):
+            first_error = "Пустая выдача или падение объёма более чем на 30%"
     run.status = "succeeded"
     if first_error:
         run.status = "partial" if run.accepted_count else "failed"
     run.finished_at = func.clock_timestamp()
-    run.complete = live and not first_page and run.status == "succeeded"
+    # All rows can be valid even when pagination skipped an unknown vacancy.
+    run.complete = live and not first_page and run.status == "succeeded" and "duplicates" not in changes
+    if live and "duplicates" in changes:
+        changes["unique"] = len(seen)
     if changes:
         run.lifecycle = {"import_" + key: value for key, value in changes.items()}
     run.error_message = first_error
