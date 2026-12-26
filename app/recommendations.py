@@ -26,7 +26,7 @@ def recommendations_page(request: Request):
         configured = any(profile.values())
         if configured:
             def candidates():
-                query = _vacancy_rows().where(Vacancy.status != 'closed').execution_options(yield_per=200)
+                query = _vacancy_rows().where(Vacancy.visible()).execution_options(yield_per=200)
                 for vacancy, source, company in db.execute(query):
                     score, reasons, partial = match(profile, vacancy)
                     if score > 0:

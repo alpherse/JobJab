@@ -1,19 +1,30 @@
+x-db-environment: &db-environment
+  POSTGRES_HOST: db
+  POSTGRES_DB: ${POSTGRES_DB:-jobjab}
+  POSTGRES_USER: ${POSTGRES_USER:-jobjab}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: *db-environment
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
     environment:
-      POSTGRES_HOST: db
-      POSTGRES_DB: ${POSTGRES_DB:-jobjab}
-      POSTGRES_USER: ${POSTGRES_USER:-jobjab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      <<: *db-environment
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       TRUSTED_PROXY_CIDRS:
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -40,6 +51,28 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+
+  trudvsem:
+    build: .
+    init: true
+    command: ["python", "-m", "app.trudvsem_worker"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *db-environment
+      TRUDVSEM_QUERIES: ${TRUDVSEM_QUERIES:-python}
+      TRUDVSEM_INTERVAL_HOURS: ${TRUDVSEM_INTERVAL_HOURS:-6}
+      TRUDVSEM_PAGE_SIZE: ${TRUDVSEM_PAGE_SIZE:-5}
+      TRUDVSEM_TIMEOUT: ${TRUDVSEM_TIMEOUT:-90}
+      TRUDVSEM_LIFECYCLE: ${TRUDVSEM_LIFECYCLE:-report}
+      TRUDVSEM_PURGE: "${TRUDVSEM_PURGE:-false}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   backup:
     image: postgres:17

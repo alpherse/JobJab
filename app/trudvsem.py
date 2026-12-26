@@ -1,8 +1,15 @@
+import json
 from datetime import date, datetime, time, timezone
 from decimal import Decimal
+from http.client import HTTPException
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import urlopen
 
 from app.import_schema import ImportFile
 
+
+API_URL = "http://opendata.trudvsem.ru/api/v1/vacancies"
 
 SOURCE = {
     "code": "trudvsem",
@@ -38,6 +45,10 @@ def _vacancy(record: object) -> dict:
         "original_url": raw.get("vac_url"),
     }
 
+    if raw.get("status") == "closed":
+        vacancy["status"] = "closed"
+    if raw.get("valid_until"):
+        vacancy["valid_until"] = raw["valid_until"]
     company = raw.get("company")
     if isinstance(company, dict):
         vacancy["employer"] = {
@@ -92,3 +103,52 @@ def _publication_date(value: str) -> datetime | str:
         except ValueError:
             pass
     return value
+
+
+def lookup(company_code: str, external_id: str, timeout: int) -> str:
+    """Only a vacancy-specific response can confirm absence; search misses cannot."""
+    if any(part in ("", ".", "..") for part in (company_code, external_id)):
+        raise ValueError("Некорректный идентификатор")
+    path = "/".join(quote(part, safe="") for part in (company_code, external_id))
+    try:
+        with urlopen(f"{API_URL}/vacancy/{path}", timeout=timeout) as response:
+            payload = json.load(response)
+    except HTTPError as error:
+        error.close()
+        if error.code == 404:
+            return "missing"
+        raise
+    except HTTPException as error:
+        raise ValueError("Ошибка ответа API вакансии") from error
+
+    if not isinstance(payload, dict) or str(payload.get("status")) != "200":
+        raise ValueError("Ошибка API вакансии")
+    results = payload.get("results")
+    if not isinstance(results, dict):
+        raise ValueError("Нет results")
+    if "vacancies" in results:
+        rows = results["vacancies"]
+        if rows == []:
+            return "unknown"
+        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+            raise ValueError("Неоднозначный ответ API вакансии")
+        results = rows[0]
+    raw = results.get("vacancy")
+    if not isinstance(raw, dict) or raw.get("id") != external_id:
+        raise ValueError("ID вакансии не совпадает")
+    company = raw.get("company")
+    if not isinstance(company, dict) or company.get("companycode") != company_code:
+        raise ValueError("Код работодателя не совпадает")
+    if raw.get("status") == "closed":
+        return "closed"
+    if raw.get("valid_until"):
+        if not isinstance(raw["valid_until"], str):
+            raise ValueError("Неверный срок отклика")
+        deadline = datetime.fromisoformat(raw["valid_until"])
+        if deadline.tzinfo is None:
+            raise ValueError("Срок отклика без часового пояса")
+        if deadline <= datetime.now(timezone.utc):
+            return "expired"
+    if not raw.get("job-name") or not raw.get("vac_url"):
+        raise ValueError("Неполная карточка вакансии")
+    return "active"

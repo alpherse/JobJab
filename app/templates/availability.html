@@ -1,0 +1,5 @@
+{% if vacancy.close_reason == 'unconfirmed' %}В архиве · истёк срок проверки
+{% elif vacancy.status == 'closed' %}Закрыта{% if vacancy.close_reason == 'expired' %} · истёк срок отклика{% elif vacancy.close_reason == 'missing' %} · объявление недоступно{% endif %}
+{% elif vacancy.hidden_at %}Актуальность не подтверждена
+{% else %}{{ vacancy_statuses[vacancy.status] }}{% endif %}
+{% if (vacancy.hidden_at or vacancy.status == 'closed') and vacancy.confirmed_at %} · Подтверждена {{ vacancy.confirmed_at | published_date }}{% endif %}

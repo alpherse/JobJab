@@ -63,6 +63,7 @@ class VacancyInput(ImportModel):
     salary_min: Salary | None = None
     salary_max: Salary | None = None
     salary_currency: Currency | None = None
+    valid_until: AwareDatetime | None = None
     published_at: AwareDatetime | None = None
     status: Literal["unknown", "active", "closed"] = "unknown"
 

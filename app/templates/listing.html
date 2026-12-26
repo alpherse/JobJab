@@ -23,10 +23,10 @@
   <div class="entry-tags">
     {% if vacancy.work_format %}<span>{{ work_formats.get(vacancy.work_format, 'В офисе' if vacancy.work_format == 'office' else vacancy.work_format) }}</span>{% endif %}
     {% if vacancy.experience_level %}<span>{{ experience_levels.get(vacancy.experience_level, vacancy.experience_level) }}</span>{% endif %}
-    {% if vacancy.status == 'closed' %}<span class="closed">Закрыта</span>{% endif %}
+    {% if vacancy.status == 'closed' or vacancy.hidden_at %}<span class="closed">{% include 'availability.html' %}</span>{% endif %}
   </div>
   <div class="entry-controls">
-    {% if allow_compare and vacancy.status != 'closed' %}{% include 'compare_button.html' %}{% endif %}
+    {% if allow_compare and vacancy.status != 'closed' and not vacancy.hidden_at %}{% include 'compare_button.html' %}{% endif %}
     {% include 'favorite_button.html' %}
   </div>
 </article>

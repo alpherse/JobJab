@@ -10,7 +10,7 @@
   <section class="panel stats-panel">
     <h2>Статусы вакансий</h2>
     <dl class="stat-list">
-      {% for key, label in vacancy_statuses.items() %}<div><dt><span class="status-dot {{ key }}"></span>{{ label }}</dt><dd>{{ counts.get(key, 0) }}</dd></div>{% endfor %}
+      {% for key, label in filter_statuses.items() %}<div><dt><span class="status-dot {{ key }}"></span>{{ label }}</dt><dd>{{ counts.get(key, 0) }}</dd></div>{% endfor %}
     </dl>
   </section>
 </div>

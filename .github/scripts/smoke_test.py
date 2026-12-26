@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
 from auth_smoke_test import main as auth_smoke_test
-from favorites_smoke_test import main as favorites_smoke_test
+from favorites_smoke_test import account, browser, request, main as favorites_smoke_test
 from personalization_smoke_test import main as personalization_smoke_test
 
 from admin_smoke_test import main as admin_smoke_test
@@ -62,10 +62,19 @@ def main() -> None:
 
     ids = re.findall(r'data-compare-id="(\d+)"', get("/catalog"))[:4]
     assert len(ids) == 4
-    assert "Скачать PDF" in get("/compare")
+    guest = browser()
+    assert "Войдите, чтобы сравнить" in get("/compare")
+    for path in ("/api/compare", "/api/compare/pdf?ids=1&ids=2", "/api/favorites"):
+        request(guest, path, expected=401)
+    user, _ = account()
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        request(guest, path, expected=401)
+        request(user, path, expected=403)
+    assert "Скачать PDF" in request(user, "/compare")
+    assert "vacancies" in json.loads(request(user, "/api/compare"))
     for selection in (ids[:2], ids):
         params = urlencode({"ids": selection, "differences": len(selection) == 2}, doseq=True)
-        with urlopen(f"{BASE_URL}/api/compare/pdf?{params}", timeout=15) as result:
+        with user.open(f"{BASE_URL}/api/compare/pdf?{params}", timeout=15) as result:
             assert result.headers.get_content_type() == "application/pdf"
             assert result.headers.get_content_disposition() == "attachment"
             assert result.read().startswith(b"%PDF-")

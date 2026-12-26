@@ -117,7 +117,7 @@ def vacancy_catalog(
     sort: str = "newest",
 ) -> HTMLResponse:
     q, region, work_format = q.strip(), region.strip(), work_format.strip()
-    visible = Vacancy.status != "closed"
+    visible = Vacancy.visible()
     filters = [visible]
     if q:
         filters.append(Vacancy.title.icontains(q, autoescape=True))
