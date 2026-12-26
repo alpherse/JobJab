@@ -5,7 +5,7 @@
   <a class="back-link" href="{{ back_url }}">← К каталогу</a>
   <article class="panel detail-card">
     <header class="detail-header">
-      <div class="detail-title">{% include 'employer_icon.html' %}<h1>{{ vacancy.title }}</h1>{% include 'favorite_button.html' %}</div>
+      <div class="detail-title">{% include 'employer_icon.html' %}<h1>{% include 'vacancy_title.html' %}</h1>{% include 'favorite_button.html' %}</div>
       <p class="detail-salary">{{ vacancy.salary_min | salary(vacancy.salary_max, vacancy.salary_currency) | replace(' RUB', ' ₽') | replace('–', ' – ') }}</p>
       <p class="company-name">{{ company_name or vacancy.employer_name or 'Работодатель не указан' }}</p>
       <p class="entry-meta"><span class="status-dot {{ vacancy.status }}"></span>{% include 'availability.html' %}</p>

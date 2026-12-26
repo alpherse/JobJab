@@ -9,8 +9,8 @@ from app.auth_models import User
 from app.audit import record
 from app.db import engine
 from app.favorite_models import Favorite
-from app.models import Vacancy, Employer
-from app.vacancies import templates
+from app.models import Vacancy
+from app.vacancies import _vacancy_rows, templates
 
 router = APIRouter()
 CurrentUser = Annotated[User, Depends(require_user)]
@@ -26,7 +26,12 @@ def favorites_page(request: Request):
     if not user:
         return RedirectResponse('/login', status_code=303)
     with Session(engine) as db:
-        rows = db.execute(select(Vacancy, Employer.name).join(Favorite, Favorite.vacancy_id == Vacancy.id).outerjoin(Employer, Employer.id == Vacancy.employer_id).where(Favorite.user_id == user.id).order_by(Favorite.created_at.desc(), Vacancy.id.desc())).all()
+        rows = db.execute(
+            _vacancy_rows()
+            .join(Favorite, Favorite.vacancy_id == Vacancy.id)
+            .where(Favorite.user_id == user.id)
+            .order_by(Favorite.created_at.desc(), Vacancy.id.desc())
+        ).all()
     return templates.TemplateResponse(request=request, name='favorites.html', context={'rows': rows})
 
 

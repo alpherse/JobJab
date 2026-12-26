@@ -1,7 +1,13 @@
 {% if last_page > 1 %}
-<nav class="pagination" aria-label="Страницы">
-  {% if page > 1 %}<a rel="prev" href="{{ request.url.include_query_params(page=page-1) }}">← Назад</a>{% endif %}
-  <span>{{ page }} из {{ last_page }}</span>
-  {% if page < last_page %}<a rel="next" href="{{ request.url.include_query_params(page=page+1) }}">Далее →</a>{% endif %}
+<nav class="pagination" aria-label="Страницы, всего {{ last_page }}">
+  {% if page > 1 %}<a rel="prev" aria-label="Назад" href="{{ request.url.include_query_params(page=page-1) }}">← <span>Назад</span></a>{% endif %}
+  {% for number in range([1, page - 2] | max, [last_page, page + 2] | min + 1) %}
+    {% if number == page %}
+      <span class="page-number" aria-current="page">{{ number }}</span>
+    {% else %}
+      <a class="page-number" href="{{ request.url.include_query_params(page=number) }}">{{ number }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page < last_page %}<a rel="next" aria-label="Далее" href="{{ request.url.include_query_params(page=page+1) }}"><span>Далее</span> →</a>{% endif %}
 </nav>
 {% endif %}

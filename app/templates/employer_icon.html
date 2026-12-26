@@ -1,17 +1,6 @@
-{# Decorative geometric identifiers keep the same colour and shape across views. #}
-{% set shape = (vacancy.employer_id or 0) % 5 %}
-<svg class="employer-icon shape-{{ shape }}" width="60" height="60" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
-  {% if shape == 0 %}
-  <path d="M33 8 13 34h14l-2 18 22-28H33z"/>
-  {% elif shape == 1 %}
-  <g fill="none" stroke="currentColor" stroke-width="4" transform="rotate(-38 30 30)">
-    <ellipse cx="30" cy="30" rx="21" ry="10"/><circle cx="30" cy="30" r="15"/>
-  </g>
-  {% elif shape == 2 %}
-  <path d="m30 9 22 12-22 12L8 21zm-15 20 15 8 15-8 7 4-22 12L8 33z"/>
-  {% elif shape == 3 %}
-  <path d="m10 15 10 30h10L20 15zm14 0 9 27 17-27H38l-3 7-2-7z"/>
-  {% else %}
-  <path d="M30 9A21 21 0 0 0 9 30h21v21a21 21 0 0 0 21-21H30z"/><circle cx="42" cy="18" r="8"/><circle cx="18" cy="42" r="8"/>
-  {% endif %}
-</svg>
+{% set logo = employer_logo(vacancy.employer_domain, company or company_name or vacancy.employer_name) %}
+{% if logo %}
+  <img class="employer-icon" width="60" height="60" src="{{ url_for('static', path='/' ~ logo) }}" alt="">
+{% else %}
+  <span class="employer-icon" aria-hidden="true"></span>
+{% endif %}

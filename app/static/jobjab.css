@@ -299,16 +299,13 @@ html:has(.filter-drawer[open]) { overflow: hidden; }
   height: 100%;
   overflow-wrap: anywhere;
 }
-.employer-icon { grid-area: icon; border-radius: 17px; flex: none; }
-.shape-0 { color: #ffce42; background: var(--ink); }
-.shape-1 { color: #015aff; background: #e4efff; }
-.shape-2 { color: #00765f; background: #ccfaee; }
-.shape-3 { color: #fff; background: #ff7138; }
-.shape-4 { color: #fff; background: #155eff; }
+.employer-icon { grid-area: icon; width: 60px; height: 60px; object-fit: contain; border-radius: 17px; flex: none; }
 .entry-info { grid-area: info; min-width: 0; }
 .entry-title { font-size: 1.5rem; letter-spacing: -.035em; margin: 0 0 8px; }
 .entry-title a { display: inline-block; color: var(--ink); transition: color .18s; }
 .entry-title a::after { content: ""; position: absolute; inset: 0; border-radius: 24px; }
+.vacancy-title-end { display: inline-block; max-width: 100%; }
+.vacancy-source-icon { position: relative; z-index: 1; width: .9em; height: .9em; margin-inline-start: 8px; vertical-align: -.08em; }
 .entry-title a:hover { color: var(--accent); text-decoration: none; }
 .company-line, .location, .entry-tags, .entry-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 .company-line { font-size: .9375rem; }
@@ -357,7 +354,16 @@ html:has(.filter-drawer[open]) { overflow: hidden; }
 .page-heading h1 { margin: 0; }
 .empty-state, .small-note { color: var(--muted); }
 .small-note { margin: 12px 0 0; font-size: .8125rem; }
-.pagination { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 22px 0 0; font-size: .875rem; }
+.pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin: 22px 0 0; font-size: .875rem; }
+.pagination .page-number { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 44px; padding: 0 6px; border-radius: 12px; font-weight: 700; }
+.pagination a.page-number:hover { background: var(--tint); text-decoration: none; }
+.pagination [aria-current] { background: var(--accent); color: white; }
+.pagination [rel] { padding: 0 8px; gap: 5px; }
+@media (max-width: 520px) {
+  .pagination { gap: 2px; }
+  .pagination [rel] span { display: none; }
+  .pagination [rel], .pagination .page-number { min-width: 34px; padding: 0 4px; justify-content: center; }
+}
 .back-link { display: inline-block; margin-bottom: 12px; font-size: .875rem; }
 .detail { max-width: 780px; margin-inline: auto; }
 .detail-card { padding: clamp(20px, 3vw, 40px); overflow-wrap: anywhere; }

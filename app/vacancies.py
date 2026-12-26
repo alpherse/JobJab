@@ -8,9 +8,10 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, with_expression
 
 from app.db import engine
+from app.employer_logos import employer_logo
 from app.models import Employer, Source, Vacancy
 
 
@@ -78,6 +79,7 @@ def _original_link(value: str) -> str | None:
 templates.env.filters["salary"] = _salary
 templates.env.filters["published_date"] = _published_date
 templates.env.globals.update(
+    employer_logo=employer_logo,
     work_formats=WORK_FORMATS,
     experience_levels=EXPERIENCE_LEVELS,
     vacancy_statuses=VACANCY_STATUSES,
@@ -87,6 +89,10 @@ templates.env.globals.update(
 def _vacancy_rows():
     return (
         select(Vacancy, Source.name.label("source_name"), Employer.name.label("company_name"))
+        .options(
+            with_expression(Vacancy.source_code, Source.code),
+            with_expression(Vacancy.employer_domain, Employer.official_domain),
+        )
         .join(Source, Vacancy.source_id == Source.id)
         .outerjoin(Employer, Vacancy.employer_id == Employer.id)
     )

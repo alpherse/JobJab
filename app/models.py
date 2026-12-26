@@ -17,7 +17,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, query_expression
 
 from app.db import Base
 
@@ -64,6 +64,8 @@ class EmployerSource(Base):
 
 class Vacancy(Base):
     __tablename__ = "vacancies"
+    source_code: Mapped[str | None] = query_expression()
+    employer_domain: Mapped[str | None] = query_expression()
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (

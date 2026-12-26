@@ -1,0 +1,37 @@
+import json
+import unittest
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
+
+from app.employer_logos import employer_logo
+
+APP = Path(__file__).resolve().parents[1] / "app"
+
+
+class EmployerLogoTests(unittest.TestCase):
+    def test_domain_takes_priority(self):
+        self.assertEqual(employer_logo("www.yandex.ru", "МТС"), "yandex.svg")
+        self.assertIsNone(employer_logo("other.example", "Яндекс"))
+
+    def test_exact_name_only(self):
+        self.assertEqual(employer_logo(None, 'ПАО «МТС»'), "employers/mts.png")
+        self.assertEqual(employer_logo(None, 'ООО "ЯНДЕКС"'), "yandex.svg")
+        self.assertIsNone(employer_logo(None, "Партнёр Яндекса"))
+        self.assertIsNone(employer_logo(None, None))
+
+    def test_assets_and_aliases(self):
+        for item in json.loads((APP / "employer_logos.json").read_text(encoding="utf-8")):
+            self.assertTrue((APP / "static" / item["file"]).is_file())
+            for name in item["names"]:
+                self.assertEqual(employer_logo(None, name), item["file"])
+            for domain in item["domains"]:
+                self.assertEqual(employer_logo(domain, None), item["file"])
+
+    def test_empty_slot_and_independent_source(self):
+        template = Environment(loader=FileSystemLoader(APP / "templates")).get_template("employer_icon.html")
+        def render(name):
+            return template.render(vacancy=dict(employer_domain=None, employer_name=name, source_code="trudvsem"),
+                                   employer_logo=employer_logo, url_for=lambda _, path: path)
+        self.assertNotIn("<img", render("Орбита"))
+        self.assertIn('src="/yandex.svg"', render("Яндекс"))

@@ -91,3 +91,5 @@ tests/
 !/tests/test_trudvsem_worker.py
 !/tests/test_sync_trudvsem.py
 !/tests/test_trudvsem_lifecycle.py
+!/tests/test_sync_yandex.py
+!/tests/test_employer_logos.py

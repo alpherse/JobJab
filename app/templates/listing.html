@@ -3,7 +3,7 @@
 <article class="vacancy-entry">
   {% include 'employer_icon.html' %}
   <div class="entry-info">
-    <{{ heading }} class="entry-title"><a href="{{ detail_url }}">{{ vacancy.title }}</a></{{ heading }}>
+    <{{ heading }} class="entry-title"><a href="{{ detail_url }}">{% include 'vacancy_title.html' %}</a></{{ heading }}>
     <div class="company-line">
       <span class="company-name">{{ employer }}</span>
       {% if vacancy.region %}<span class="location">{{ icon('pin', 16) }}{{ vacancy.region }}</span>{% endif %}
