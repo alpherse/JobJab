@@ -4,7 +4,7 @@
 <section data-favorites-page>
   <h1>Избранное</h1>
   <ul class="vacancy-list">
-    {% for vacancy, company_name in rows %}
+    {% for vacancy, source_name, company_name in rows %}
     {% set company = company_name %}{% set detail_url = url_for('vacancy_detail', vacancy_id=vacancy.id) %}{% set allow_compare = false %}
     <li class="vacancy-card" data-favorite-row="{{ vacancy.id }}">{% include 'listing.html' %}</li>
     {% endfor %}

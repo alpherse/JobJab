@@ -108,23 +108,24 @@ def fail_run(run_id, message):
         return run
 
 
-def import_source(batch: SourceBatch, *, started=None, mode="report", first_page=False) -> ImportRun:
+def import_source(batch: SourceBatch, *, started=None, mode="report", first_page=False, collection_errors=()) -> ImportRun:
     source_id, run_id = started or start_run(batch)
     try:
         with Session(engine, expire_on_commit=False) as session, session.begin():
-            return _import_rows(session, batch, source_id, run_id, mode, first_page)
+            return _import_rows(session, batch, source_id, run_id, mode, first_page, collection_errors)
     except SQLAlchemyError as error:
         return fail_run(run_id, f"Database error ({type(error).__name__}); source changes rolled back")
 
 
-def _import_rows(session: Session, batch: SourceBatch, source_id: int, run_id: int, mode, first_page) -> ImportRun:
+def _import_rows(session: Session, batch: SourceBatch, source_id: int, run_id: int, mode, first_page, collection_errors=()) -> ImportRun:
     # Imports for the same source must not race between looking up and inserting a vacancy.
     session.execute(select(Source.id).where(Source.id == source_id).with_for_update()).scalar_one()
     run = session.execute(select(ImportRun).where(ImportRun.id == run_id)).scalar_one()
     managed = batch.source.code == "trudvsem"
     live = managed and run.search_query is not None
-    run.received_count = len(batch.vacancies)
-    first_error = None
+    run.received_count = len(batch.vacancies) + len(collection_errors)
+    run.rejected_count = len(collection_errors)
+    first_error = next(iter(collection_errors), None)
     changes = {}
     seen = {}
     if live and not first_page:

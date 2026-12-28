@@ -1,0 +1,6 @@
+{%- if vacancy.source_code == 'yandex' -%}
+  {%- set prefix, space, last_word = vacancy.title.rstrip().rpartition(' ') -%}
+  {{ prefix }}{{ space }}<span class="vacancy-title-end">{{ last_word }}<img class="vacancy-source-icon" src="{{ url_for('static', path='/yandex.svg') }}" width="20" height="20" alt="Яндекс" title="Эта вакансия с официального карьерного сайта Яндекса."></span>
+{%- else -%}
+  {{ vacancy.title }}
+{%- endif -%}
